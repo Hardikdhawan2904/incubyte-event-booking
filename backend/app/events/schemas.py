@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated
 
@@ -9,10 +8,10 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
-    field_serializer,
     model_validator,
 )
 
+from app.core.types import UtcDatetime
 from app.events.models import Category
 
 
@@ -42,11 +41,7 @@ class EventOut(EventIn):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    starts_at: datetime
-
-    @field_serializer("starts_at")
-    def as_utc(self, starts_at: datetime) -> datetime:
-        return starts_at.astimezone(UTC)
+    starts_at: UtcDatetime
 
 
 class EventSearch(BaseModel):
