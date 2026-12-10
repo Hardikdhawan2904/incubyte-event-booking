@@ -58,6 +58,15 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 ## 9. Submission
 - [ ] Copy raw session logs into prompts/. Redact only: secrets, local paths, and personal details unrelated to the kata (CGPA, EY test date, job-search info that leaked in from CLAUDE.md). Leave everything else untouched.
 - [ ] README describes the project in our own words (ASSESSMENT.md is not published)
+- [ ] Delete the local tag `backup/before-message-rewrite` before bundling or pushing (`git bundle --all` would ship the old, inaccurate commit messages)
+
+## Hardik's backend review (before the frontend, and before any commit says "reviewed")
+- [ ] `app/bookings/service.py` `book`: the conditional UPDATE ... RETURNING, and why 0 rows means "refuse"
+- [ ] `app/bookings/service.py` `cancel`: the conditional status UPDATE and the 10-thread race test
+- [ ] `app/events/service.py` `delete_event`: why SELECT ... FOR UPDATE is needed before the bookings check
+- [ ] `app/auth/service.py` `login`: the dummy-hash timing equaliser
+- [ ] `app/main.py`: the ERROR_STATUS table
+- [ ] Decisions Claude made that Hardik should accept or change: 409 for conflicts, 8-char password minimum, JSON login body, one generic login error, promotion keeps password, PUT as full replacement, "starting now = started", search returns upcoming only, strict ticket integers, TRUNCATE-per-test
 
 ## Review
 - Backend: every endpoint and business rule in ASSESSMENT.md is implemented test-first.

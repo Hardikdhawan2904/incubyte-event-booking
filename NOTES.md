@@ -62,3 +62,8 @@ backend/app/
 - **Status codes:** malformed input → 422; valid input that conflicts with current state (sold out, already started, already cancelled) → 409; someone else's booking → 403.
 - **`GET /api/bookings/me`:** all of the user's bookings including cancelled, newest first, each with an embedded event summary and a server-computed `can_cancel` (confirmed and event not started), so the UI doesn't re-implement the rule. Events are loaded with the bookings in one query, avoiding N+1.
 - **Concurrency test** (`tests/test_booking_concurrency.py`): 20 threads, each with its own DB connection, released together by a barrier, each booking 1 of 5 seats. Exactly 5 succeed. Against a naive read-check-write implementation the same test sold 20 tickets for 5 seats, so the test genuinely catches overselling.
+
+## How the work was actually done (say this plainly in the interview)
+- Claude wrote most tests and implementations, quickly: a red commit and its green commit are often seconds apart. The red-green order is real (every red was run and seen failing for the right reason), but it was not typed by hand step by step.
+- Hardik made the structural decisions (stack, test DB, layout, auth design, migrations, events schema, delete rule, concurrency strategy, seat CHECK, booking price fields, My Bookings shape) and the design direction. Smaller calls (status codes, password minimum, etc.) were Claude's; they're listed in `tasks/todo.md` for Hardik to accept or change.
+- Commit notes say who did what. They only claim a review where one actually happened.

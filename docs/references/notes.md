@@ -1,5 +1,12 @@
 # Design references: what we borrow, what we don't
 
+## Hardik's picks (these win over everything below)
+- **Dice:** huge condensed uppercase type, but **only** for page titles and the event name in the book/detail modal. Black pill buttons. "From ₹X" under each listing. No giant hero, no mascot.
+- **Luma:** the 3-line rhythm with the date small and muted on top, then title, then venue. Used for **My Bookings rows**. No dark theme: we stay on paper/ink.
+- **District:** "₹1,179 onwards" style pricing, "Fri, 11 Dec, 8:00 PM" dates, small letter-spaced uppercase labels ("NEXT UP", "SOLD OUT", "FEW LEFT"). No 3D clay icons, no carousels.
+
+The notes below are Claude's first-pass analysis of the screenshots; where they disagree with the picks above, the picks win.
+
 Captured 11 Dec 2026 with headless Chrome at 1280px and 375px. The screenshots
 (`*.png`) are kept locally only: they are other companies' pages, so they are not committed.
 

@@ -13,6 +13,7 @@ An old-school box office meets a gig poster. Events look like printed tickets.
 
 ## Typography
 - Display: "Bricolage Grotesque" (or "Space Grotesk"), big and tight, for event names and headings
+- Huge condensed UPPERCASE (Dice-style) only for page titles and the event name in the book/detail modal; ticket cards use the display face at normal case
 - Body: "IBM Plex Sans"; numbers (prices, seats, dates, codes) in "IBM Plex Mono"
 - Strong contrast: event name 28-32px; metadata 13px mono, uppercase, letter-spaced
 
@@ -27,11 +28,13 @@ An old-school box office meets a gig poster. Events look like printed tickets.
 - Main part: name, venue, date in big mono ("SAT 20 DEC · 19:30")
 - Stub: price, seats left, event code, the Book button
 - 1px ink borders, sharp corners (`rounded-sm` at most), no drop shadows
+- Exception: buttons are solid black pills (Hardik's Dice pick). Tickets stay sharp; buttons are pills
+- Listing price reads "From ₹2,499"; labels like SOLD OUT / FEW LEFT are small letter-spaced uppercase (District)
 
 ## Layout
 - No hero. Top bar: wordmark ("BOXOFFICE"), search, filters as a horizontal strip
 - Events in a dense 2-3 column grid; filters are compact chips, not a sidebar
-- My Bookings = a list of torn-off stubs: CONFIRMED in ink, CANCELLED struck through
+- My Bookings = a list of torn-off stubs: CONFIRMED in ink, CANCELLED struck through. Each row uses Luma's rhythm: date small and muted on top, then title, then venue
 - Admin = a plain, dense table with row actions; tool-like, not pretty
 - Mobile: the ticket stacks vertically with the stub at the bottom
 
@@ -47,6 +50,7 @@ An old-school box office meets a gig poster. Events look like printed tickets.
 
 ## Copy is design
 - Buttons say what they do: "Book 2 tickets · ₹4,998", not "Submit"
+- Dates in Indian style: "Fri, 11 Dec, 8:00 PM"; rupees with Indian grouping (₹1,20,000)
 - Errors say what to do: "Only 3 seats left. Pick 3 or fewer.", not "Invalid request"
 - Page titles: "What's on", "Your tickets", "Box office (admin)"
 - Empty states in a human voice: "Nothing on this week. Try a wider date range."
