@@ -14,16 +14,16 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 - [x] register: invalid email / password <8 chars or >72 bytes → 422
 - [x] Alembic initial migration (users)
 - [x] login: returns JWT
-- [ ] login: bad credentials → 401
-- [ ] current-user dependency: missing/invalid token → 401
-- [ ] admin dependency: non-admin → 403
+- [x] login: bad credentials → 401
+- [x] current-user dependency: missing/invalid token → 401
+- [x] admin dependency: non-admin → 403
 
 ## 2. Events (admin CRUD)
-- [ ] create event (admin) → 201
-- [ ] duplicate event code on create → 409
-- [ ] update event; duplicate code on update → 409; 404 unknown id
+- [x] create event (admin) → 201
+- [x] duplicate event code on create → 409
+- [x] update event; duplicate code on update → 409; 404 unknown id
 - [x] delete event; 404 unknown id
-- [ ] delete blocked (409) while confirmed bookings exist
+- [x] delete blocked (409) while confirmed bookings exist
 - [x] category restricted to concert/conference/sports/theatre; price as Decimal
 
 ## 3. Listing & search
@@ -31,15 +31,31 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 - [x] search: name, venue, category, date range, price range (one test each)
 
 ## 4. Booking
-- [ ] tickets 0 / negative / non-integer / > available → rejected, seats unchanged
-- [ ] past event → rejected
-- [ ] booking stores user, event, tickets, total price, booked_at, status=confirmed
-- [ ] seats decremented atomically (conditional UPDATE); concurrency test
+- [x] tickets 0 / negative / non-integer / "2" / true → 422, seats unchanged
+- [x] more than available → 409, seats unchanged; booking exactly the remaining seats works
+- [x] started or past event → 409
+- [x] booking stores user, event, tickets, unit + total price, booked_at, status=confirmed
+- [x] atomic conditional UPDATE; 20-thread concurrency test (fails against a naive version)
+- [x] DB CHECK seats_available >= 0 (hand-written migration)
+- [x] delete event blocked (409) while confirmed bookings exist (row lock)
 
-## 5. Add seats (admin, positive int only)
+## 5. Add seats
+- [x] admin only, strict positive int, atomic SQL increment
+
 ## 6. My bookings
-## 7. Cancel: owner only (403), before start only, not twice, seats returned
-## 8. Coverage ≥ 90%, test report → docs/test-report.txt
+- [x] mine only, newest first, incl. cancelled, event summary, can_cancel, no N+1
+
+## 7. Cancel
+- [x] owner only (403), before start (409), not twice (409), seats returned
+- [x] 10-thread double-cancel race returns seats once (fails against a naive version)
+
+## 8. Wrap-up
+- [x] Coverage: 99% (97 tests)
+- [x] Manual smoke test of the running API against the real DB
+- [ ] CORS for the frontend origin (add with the frontend)
+- [ ] Save pytest + coverage output to docs/test-report.txt (at the end, with final numbers)
 
 ## Review
-(filled in at the end)
+- Backend: every endpoint and business rule in ASSESSMENT.md is implemented test-first.
+- Uncovered lines (1%) are production-only: real clock, real DB session, and re-raising unexpected DB errors.
+- Next: frontend (React + Vite + TS + Tailwind), README, prompts/ export.
