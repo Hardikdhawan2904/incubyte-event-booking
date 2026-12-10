@@ -1,0 +1,21 @@
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.auth.dependencies import CurrentUser
+from app.bookings import service
+from app.bookings.schemas import BookingOut, BookingRequest
+from app.core.clock import get_now
+from app.core.db import get_db
+
+router = APIRouter(prefix="/api", tags=["bookings"])
+
+DbSession = Annotated[Session, Depends(get_db)]
+Now = Annotated[datetime, Depends(get_now)]
+
+
+@router.post("/events/{event_id}/book", status_code=status.HTTP_201_CREATED, response_model=BookingOut)
+def book_event(event_id: int, body: BookingRequest, user: CurrentUser, db: DbSession, now: Now):
+    return service.book(db, user, event_id, body.tickets, now)

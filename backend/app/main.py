@@ -3,12 +3,14 @@ from fastapi.responses import JSONResponse
 
 from app.auth import service as auth
 from app.auth.router import router as auth_router
+from app.bookings.router import router as bookings_router
 from app.events import service as events
 from app.events.router import router as events_router
 
 app = FastAPI(title="Event Ticket Booking API")
 app.include_router(auth_router)
 app.include_router(events_router)
+app.include_router(bookings_router)
 
 # Services raise plain domain errors; this is the one place they become HTTP responses.
 ERROR_STATUS = {
