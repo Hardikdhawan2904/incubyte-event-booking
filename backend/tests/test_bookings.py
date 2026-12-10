@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+import pytest
 from sqlalchemy import select
 
 from app.bookings.models import Booking
@@ -27,3 +28,15 @@ def test_booking_records_tickets_price_and_decrements_seats(client, db, user, us
     assert booking.user_id == user.id
     db.refresh(event)
     assert event.seats_available == 8
+
+
+@pytest.mark.parametrize("tickets", [0, -1, 2.5, "2", True, None])
+def test_booking_rejects_invalid_ticket_count_and_keeps_seats(client, db, user_headers, frozen_now, make_event, tickets):
+    event = make_event(seats_available=10)
+
+    response = book(client, user_headers, event.id, tickets)
+
+    assert response.status_code == 422
+    db.refresh(event)
+    assert event.seats_available == 10
+    assert db.scalar(select(Booking)) is None
