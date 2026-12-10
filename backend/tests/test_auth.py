@@ -23,3 +23,12 @@ def test_register_stores_password_hashed(client, db):
     user = db.scalar(select(User).where(User.email == "asha@example.com"))
     assert user.password_hash != "s3cret-pass"
     assert user.password_hash.startswith("$2b$")
+
+
+def test_register_rejects_duplicate_email(client):
+    register(client, email="asha@example.com")
+
+    response = register(client, email="asha@example.com")
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Email is already registered"
