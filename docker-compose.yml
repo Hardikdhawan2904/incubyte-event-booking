@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: events
       POSTGRES_DB: events
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro

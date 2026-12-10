@@ -24,3 +24,16 @@ backend/app/
 
 ## Dependencies pinned to exact versions
 - Reviewer installs exactly what was tested.
+
+## Auth
+- **Admins are created only by a CLI seed script** (`python -m app.create_admin`). `POST /api/auth/register` always creates a normal user, so no one can make themselves admin through the API.
+- **`is_admin` boolean**, not a role enum: the spec has exactly two roles. An enum would be code for a need that doesn't exist.
+- **JWT: HS256, 60 min, `sub` = user id only.** The role is loaded from the DB on every request, so demoting an admin takes effect immediately. The cost is one primary-key lookup per request. No refresh tokens (out of scope).
+- Passwords: bcrypt (salted, deliberately slow). Login returns the same 401 for unknown email and wrong password, so it doesn't reveal which emails are registered.
+
+## Migrations: Alembic from the start
+- The schema's history is versioned like code. Tests build the schema with `create_all` once per session for speed, then `TRUNCATE` all tables after each test.
+- TRUNCATE rather than rolling back a transaction: the concurrency test needs real commits from several connections, and a rollback-per-test trick would hide those.
+
+## Postgres on host port 5434
+- Port 5432 is taken by a native Postgres service on the dev machine, and 5433 by another container. Docker maps the project DB to 5434 so it never collides with them; change it in `docker-compose.yml` and `.env` if needed.
