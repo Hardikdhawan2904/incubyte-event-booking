@@ -13,7 +13,7 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 - [x] register: duplicate email → 409 (case-insensitive)
 - [x] register: invalid email / password <8 chars or >72 bytes → 422
 - [x] Alembic initial migration (users)
-- [ ] login: returns JWT
+- [x] login: returns JWT
 - [ ] login: bad credentials → 401
 - [ ] current-user dependency: missing/invalid token → 401
 - [ ] admin dependency: non-admin → 403
@@ -22,12 +22,13 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 - [ ] create event (admin) → 201
 - [ ] duplicate event code on create → 409
 - [ ] update event; duplicate code on update → 409; 404 unknown id
-- [ ] delete event; 404 unknown id
-- [ ] category restricted to concert/conference/sports/theatre; price as Decimal
+- [x] delete event; 404 unknown id
+- [ ] delete blocked (409) while confirmed bookings exist
+- [x] category restricted to concert/conference/sports/theatre; price as Decimal
 
 ## 3. Listing & search
-- [ ] `GET /api/events` returns upcoming only (injected clock)
-- [ ] search: name, venue, category, date range, price range (one test each)
+- [x] `GET /api/events` returns upcoming only (injected clock)
+- [x] search: name, venue, category, date range, price range (one test each)
 
 ## 4. Booking
 - [ ] tickets 0 / negative / non-integer / > available → rejected, seats unchanged
