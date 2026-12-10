@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.auth import service
@@ -14,4 +14,7 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserOut)
 def register(body: RegisterRequest, db: DbSession):
-    return service.register_user(db, body.email, body.password)
+    try:
+        return service.register_user(db, body.email, body.password)
+    except service.EmailAlreadyRegistered:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Email is already registered")
