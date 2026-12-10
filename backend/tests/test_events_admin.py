@@ -63,3 +63,12 @@ def test_create_event_rejects_invalid_field(client, admin_headers, field, value)
     response = create_event(client, admin_headers, **{field: value})
 
     assert response.status_code == 422
+
+
+def test_create_event_rejects_duplicate_code_case_insensitively(client, admin_headers):
+    create_event(client, admin_headers, code="COLDPLAY-MUM")
+
+    response = create_event(client, admin_headers, code="coldplay-mum")
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Event code COLDPLAY-MUM already exists"
