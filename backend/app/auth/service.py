@@ -25,9 +25,11 @@ def register_user(db: Session, email: str, password: str) -> User:
     try:
         # Rely on the unique constraint instead of check-then-insert: it is race-free.
         db.commit()
-    except IntegrityError:
+    except IntegrityError as error:
         db.rollback()
-        raise EmailAlreadyRegistered
+        if getattr(error.orig.diag, "constraint_name", None) == "users_email_key":
+            raise EmailAlreadyRegistered from error
+        raise
     return user
 
 
