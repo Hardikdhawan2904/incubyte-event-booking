@@ -1,12 +1,17 @@
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from app.auth.models import User
+from app.core.clock import get_now
 from app.core.config import settings
 from app.core.db import Base, get_db
 from app.core.security import create_access_token
+from app.events.models import Category, Event
 from app.main import app
 
 test_engine = create_engine(settings.test_database_url)
@@ -74,3 +79,36 @@ def user_headers(user):
 @pytest.fixture
 def admin_headers(admin):
     return {"Authorization": f"Bearer {create_access_token(admin.id)}"}
+
+
+NOW = datetime(2030, 1, 1, 12, 0, tzinfo=UTC)
+
+
+@pytest.fixture
+def frozen_now():
+    """Pin the app's clock so 'upcoming' and 'past' are deterministic."""
+    app.dependency_overrides[get_now] = lambda: NOW
+    return NOW
+
+
+@pytest.fixture
+def make_event(db):
+    counter = iter(range(1, 10_000))
+
+    def make(**fields):
+        n = next(counter)
+        values = {
+            "code": f"EVT-{n}",
+            "name": f"Event {n}",
+            "venue": "Town Hall",
+            "category": Category.concert,
+            "starts_at": NOW + timedelta(days=n),
+            "price": Decimal("100.00"),
+            "seats_available": 50,
+        } | fields
+        event = Event(**values)
+        db.add(event)
+        db.commit()
+        return event
+
+    return make
