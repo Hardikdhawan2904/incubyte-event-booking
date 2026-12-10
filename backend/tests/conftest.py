@@ -52,7 +52,7 @@ def client():
     app.dependency_overrides.clear()
 
 
-def _make_user(db, email, is_admin):
+def make_user(db, email, is_admin):
     # Insert directly with a dummy hash: auth itself is covered in test_auth.py,
     # and skipping bcrypt keeps every other test fast.
     user = User(email=email, password_hash="not-a-real-hash", is_admin=is_admin)
@@ -63,12 +63,12 @@ def _make_user(db, email, is_admin):
 
 @pytest.fixture
 def user(db):
-    return _make_user(db, "user@example.com", is_admin=False)
+    return make_user(db, "user@example.com", is_admin=False)
 
 
 @pytest.fixture
 def admin(db):
-    return _make_user(db, "admin@example.com", is_admin=True)
+    return make_user(db, "admin@example.com", is_admin=True)
 
 
 @pytest.fixture
