@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import DateTime, Enum, Numeric, String
+from sqlalchemy import CheckConstraint, DateTime, Enum, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -18,6 +18,10 @@ class Category(StrEnum):
 
 class Event(Base):
     __tablename__ = "events"
+    __table_args__ = (
+        # Last line of defence: even a bug in app code can never oversell.
+        CheckConstraint("seats_available >= 0", name="seats_available_non_negative"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     code: Mapped[str] = mapped_column(String(20), unique=True)
