@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app.auth import service as auth
+from app.bookings import service as bookings
 from app.auth.router import router as auth_router
 from app.bookings.router import router as bookings_router
 from app.events import service as events
@@ -18,6 +19,8 @@ ERROR_STATUS = {
     auth.InvalidCredentials: status.HTTP_401_UNAUTHORIZED,
     events.EventNotFound: status.HTTP_404_NOT_FOUND,
     events.DuplicateEventCode: status.HTTP_409_CONFLICT,
+    bookings.EventAlreadyStarted: status.HTTP_409_CONFLICT,
+    bookings.NotEnoughSeats: status.HTTP_409_CONFLICT,
 }
 
 

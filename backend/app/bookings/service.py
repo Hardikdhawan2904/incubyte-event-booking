@@ -6,6 +6,17 @@ from sqlalchemy.orm import Session
 from app.auth.models import User
 from app.bookings.models import Booking
 from app.events.models import Event
+from app.events.service import get_event
+
+
+class EventAlreadyStarted(Exception):
+    def __init__(self):
+        super().__init__("Event has already started")
+
+
+class NotEnoughSeats(Exception):
+    def __init__(self, available: int):
+        super().__init__(f"Only {available} seats available")
 
 
 def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) -> Booking:
@@ -16,6 +27,8 @@ def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) ->
         .values(seats_available=Event.seats_available - tickets)
         .returning(Event.price)
     )
+    if unit_price is None:
+        _raise_booking_refusal(db, event_id, now)
     booking = Booking(
         user_id=user.id,
         event_id=event_id,
@@ -27,3 +40,11 @@ def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) ->
     db.add(booking)
     db.commit()  # seat decrement and booking row commit together, or not at all
     return booking
+
+
+def _raise_booking_refusal(db: Session, event_id: int, now: datetime) -> None:
+    """The UPDATE matched nothing; read the event only to explain why."""
+    event = get_event(db, event_id)  # raises EventNotFound
+    if event.starts_at <= now:
+        raise EventAlreadyStarted
+    raise NotEnoughSeats(event.seats_available)
