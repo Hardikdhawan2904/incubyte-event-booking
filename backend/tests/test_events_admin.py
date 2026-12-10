@@ -1,5 +1,7 @@
 import pytest
 
+from app.events.models import Event
+
 
 EVENT = {
     "code": "COLDPLAY-MUM",
@@ -112,3 +114,22 @@ def test_non_admin_cannot_update_event(client, admin_headers, user_headers):
     event_id = create_event(client, admin_headers).json()["id"]
 
     assert update_event(client, user_headers, event_id).status_code == 403
+
+
+def test_admin_deletes_event(client, admin_headers, db):
+    event_id = create_event(client, admin_headers).json()["id"]
+
+    response = client.delete(f"/api/events/{event_id}", headers=admin_headers)
+
+    assert response.status_code == 204
+    assert db.get(Event, event_id) is None
+
+
+def test_delete_unknown_event_returns_404(client, admin_headers):
+    assert client.delete("/api/events/999", headers=admin_headers).status_code == 404
+
+
+def test_non_admin_cannot_delete_event(client, admin_headers, user_headers):
+    event_id = create_event(client, admin_headers).json()["id"]
+
+    assert client.delete(f"/api/events/{event_id}", headers=user_headers).status_code == 403
