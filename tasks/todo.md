@@ -55,6 +55,10 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 - [ ] CORS for the frontend origin (add with the frontend)
 - [ ] Save pytest + coverage output to docs/test-report.txt (at the end, with final numbers)
 
+## 9. Submission
+- [ ] Copy raw session logs into prompts/. Redact only: secrets, local paths, and personal details unrelated to the kata (CGPA, EY test date, job-search info that leaked in from CLAUDE.md). Leave everything else untouched.
+- [ ] README describes the project in our own words (ASSESSMENT.md is not published)
+
 ## Review
 - Backend: every endpoint and business rule in ASSESSMENT.md is implemented test-first.
 - Uncovered lines (1%) are production-only: real clock, real DB session, and re-raising unexpected DB errors.

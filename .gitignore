@@ -8,3 +8,7 @@ htmlcov/
 node_modules/
 dist/
 *.bundle
+
+# Private: personal details (CLAUDE.md) and Incubyte's own assessment text (ASSESSMENT.md)
+CLAUDE.md
+ASSESSMENT.md
