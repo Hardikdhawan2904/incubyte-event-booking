@@ -12,3 +12,6 @@ dist/
 # Private: personal details (CLAUDE.md) and Incubyte's own assessment text (ASSESSMENT.md)
 CLAUDE.md
 ASSESSMENT.md
+
+# Third-party screenshots used as design references stay local
+docs/references/*.png
