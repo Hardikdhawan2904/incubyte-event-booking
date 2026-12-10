@@ -11,7 +11,8 @@ class DuplicateEventCode(Exception):
 
 
 class EventNotFound(Exception):
-    pass
+    def __init__(self):
+        super().__init__("Event not found")
 
 
 def create_event(db: Session, data: EventIn) -> Event:

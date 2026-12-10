@@ -44,3 +44,8 @@ backend/app/
 - **Deleting an event with confirmed bookings → 409.** Users' bookings and payment history are protected; an event with no bookings or only cancelled ones can be deleted.
 - **Event code: admin-supplied, trimmed + uppercased, 3–20 of A–Z, 0–9, `-`.** Normalising first makes the DB unique constraint case-insensitive for free ("abc" and "ABC" collide).
 - `starts_at` is `timestamptz`; the API only accepts timezone-aware datetimes, so "is it in the past?" is never ambiguous.
+
+## Errors: domain exceptions, mapped to HTTP in one place
+- Services raise plain exceptions (`EventNotFound`, `DuplicateEventCode`, ...) that carry the user-facing message and know nothing about HTTP.
+- `app/main.py` holds one `ERROR_STATUS` table mapping each exception to a status code. Routers have no try/except, and the services can be tested and reused without FastAPI.
+- Unique rules (email, event code) are enforced by DB unique indexes, not by a SELECT first. Check-then-insert has a race: two requests can both see "free" and both insert. Only the specific constraint name is translated; any other DB error still surfaces as a 500 instead of being mislabelled.

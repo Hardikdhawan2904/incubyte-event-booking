@@ -7,11 +7,13 @@ from app.core.security import create_access_token, hash_password, verify_passwor
 
 
 class EmailAlreadyRegistered(Exception):
-    pass
+    def __init__(self):
+        super().__init__("Email is already registered")
 
 
 class InvalidCredentials(Exception):
-    pass
+    def __init__(self):
+        super().__init__("Invalid email or password")
 
 
 # Checked when the email is unknown, so both failure paths cost one bcrypt call

@@ -1,11 +1,30 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
 
+from app.auth import service as auth
 from app.auth.router import router as auth_router
+from app.events import service as events
 from app.events.router import router as events_router
 
 app = FastAPI(title="Event Ticket Booking API")
 app.include_router(auth_router)
 app.include_router(events_router)
+
+# Services raise plain domain errors; this is the one place they become HTTP responses.
+ERROR_STATUS = {
+    auth.EmailAlreadyRegistered: status.HTTP_409_CONFLICT,
+    auth.InvalidCredentials: status.HTTP_401_UNAUTHORIZED,
+    events.EventNotFound: status.HTTP_404_NOT_FOUND,
+    events.DuplicateEventCode: status.HTTP_409_CONFLICT,
+}
+
+
+def _domain_error(request: Request, error: Exception) -> JSONResponse:
+    return JSONResponse({"detail": str(error)}, status_code=ERROR_STATUS[type(error)])
+
+
+for error_type in ERROR_STATUS:
+    app.add_exception_handler(error_type, _domain_error)
 
 
 @app.get("/api/health")
