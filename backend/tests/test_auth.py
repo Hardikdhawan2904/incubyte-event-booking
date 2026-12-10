@@ -32,3 +32,29 @@ def test_register_rejects_duplicate_email(client):
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Email is already registered"
+
+
+def test_register_rejects_invalid_email(client):
+    response = register(client, email="not-an-email")
+
+    assert response.status_code == 422
+
+
+def test_register_rejects_password_shorter_than_8_characters(client):
+    response = register(client, password="short")
+
+    assert response.status_code == 422
+
+
+def test_register_treats_email_case_insensitively(client):
+    register(client, email="Asha@Example.com")
+
+    response = register(client, email="asha@example.com")
+
+    assert response.status_code == 409
+
+
+def test_register_rejects_password_longer_than_bcrypt_limit(client):
+    response = register(client, password="x" * 73)
+
+    assert response.status_code == 422
