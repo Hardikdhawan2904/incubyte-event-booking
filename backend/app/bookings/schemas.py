@@ -5,6 +5,7 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 from app.bookings.models import BookingStatus
+from app.events.models import Category
 
 
 class BookingRequest(BaseModel):
@@ -26,3 +27,23 @@ class BookingOut(BaseModel):
     @field_serializer("booked_at")
     def as_utc(self, booked_at: datetime) -> datetime:
         return booked_at.astimezone(UTC)
+
+
+class EventSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+
+    @field_serializer("starts_at")
+    def as_utc(self, starts_at: datetime) -> datetime:
+        return starts_at.astimezone(UTC)
+
+
+class MyBookingOut(BookingOut):
+    event: EventSummary
+    can_cancel: bool

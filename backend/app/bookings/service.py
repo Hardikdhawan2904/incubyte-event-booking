@@ -1,7 +1,7 @@
 from datetime import datetime
 
-from sqlalchemy import update
-from sqlalchemy.orm import Session
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import User
 from app.bookings.models import Booking
@@ -40,6 +40,17 @@ def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) ->
     db.add(booking)
     db.commit()  # seat decrement and booking row commit together, or not at all
     return booking
+
+
+def my_bookings(db: Session, user: User) -> list[Booking]:
+    return list(
+        db.scalars(
+            select(Booking)
+            .options(joinedload(Booking.event))  # one query, not one per booking
+            .where(Booking.user_id == user.id)
+            .order_by(Booking.booked_at.desc(), Booking.id.desc())
+        )
+    )
 
 
 def _raise_booking_refusal(db: Session, event_id: int, now: datetime) -> None:

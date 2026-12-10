@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.dependencies import CurrentUser
 from app.bookings import service
-from app.bookings.schemas import BookingOut, BookingRequest
+from app.bookings.schemas import BookingOut, BookingRequest, EventSummary, MyBookingOut
 from app.core.clock import get_now
 from app.core.db import get_db
 
@@ -19,3 +19,15 @@ Now = Annotated[datetime, Depends(get_now)]
 @router.post("/events/{event_id}/book", status_code=status.HTTP_201_CREATED, response_model=BookingOut)
 def book_event(event_id: int, body: BookingRequest, user: CurrentUser, db: DbSession, now: Now):
     return service.book(db, user, event_id, body.tickets, now)
+
+
+@router.get("/bookings/me", response_model=list[MyBookingOut])
+def list_my_bookings(user: CurrentUser, db: DbSession, now: Now):
+    return [
+        MyBookingOut(
+            **BookingOut.model_validate(booking).model_dump(),
+            event=EventSummary.model_validate(booking.event),
+            can_cancel=booking.can_cancel(now),
+        )
+        for booking in service.my_bookings(db, user)
+    ]

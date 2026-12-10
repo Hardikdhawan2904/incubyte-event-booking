@@ -31,3 +31,6 @@ class Booking(Base):
     )
 
     event: Mapped[Event] = relationship()
+
+    def can_cancel(self, now: datetime) -> bool:
+        return self.status == BookingStatus.confirmed and self.event.starts_at > now
