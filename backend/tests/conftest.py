@@ -3,8 +3,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
+from app.auth.models import User
 from app.core.config import settings
 from app.core.db import Base, get_db
+from app.core.security import create_access_token
 from app.main import app
 
 test_engine = create_engine(settings.test_database_url)
@@ -43,3 +45,32 @@ def client():
     app.dependency_overrides[get_db] = override_get_db
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+def _make_user(db, email, is_admin):
+    # Insert directly with a dummy hash: auth itself is covered in test_auth.py,
+    # and skipping bcrypt keeps every other test fast.
+    user = User(email=email, password_hash="not-a-real-hash", is_admin=is_admin)
+    db.add(user)
+    db.commit()
+    return user
+
+
+@pytest.fixture
+def user(db):
+    return _make_user(db, "user@example.com", is_admin=False)
+
+
+@pytest.fixture
+def admin(db):
+    return _make_user(db, "admin@example.com", is_admin=True)
+
+
+@pytest.fixture
+def user_headers(user):
+    return {"Authorization": f"Bearer {create_access_token(user.id)}"}
+
+
+@pytest.fixture
+def admin_headers(admin):
+    return {"Authorization": f"Bearer {create_access_token(admin.id)}"}

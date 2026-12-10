@@ -37,3 +37,10 @@ backend/app/
 
 ## Postgres on host port 5434
 - Port 5432 is taken by a native Postgres service on the dev machine, and 5433 by another container. Docker maps the project DB to 5434 so it never collides with them; change it in `docker-compose.yml` and `.env` if needed.
+
+## Events schema
+- **Price: `NUMERIC(10,2)` + Python `Decimal`.** Exact; floats can't represent 0.1. JSON serialises it as a string ("499.00") so no precision is lost on the wire.
+- **Category: Python `Enum` + `sa.Enum(Category, native_enum=False, create_constraint=True)`.** Stored as VARCHAR with a CHECK constraint, so the DB rejects bad values on any path, not just via the API, and without a Postgres ENUM type (which needs `ALTER TYPE` migrations to change). Note: SQLAlchemy 2 defaults `create_constraint` to False, so it must be set explicitly or there's no CHECK at all.
+- **Deleting an event with confirmed bookings → 409.** Users' bookings and payment history are protected; an event with no bookings or only cancelled ones can be deleted.
+- **Event code: admin-supplied, trimmed + uppercased, 3–20 of A–Z, 0–9, `-`.** Normalising first makes the DB unique constraint case-insensitive for free ("abc" and "ABC" collide).
+- `starts_at` is `timestamptz`; the API only accepts timezone-aware datetimes, so "is it in the past?" is never ambiguous.
