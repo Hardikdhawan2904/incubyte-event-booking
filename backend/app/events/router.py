@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import require_admin
@@ -20,4 +20,7 @@ DbSession = Annotated[Session, Depends(get_db)]
     dependencies=[Depends(require_admin)],
 )
 def create_event(body: EventIn, db: DbSession):
-    return service.create_event(db, body)
+    try:
+        return service.create_event(db, body)
+    except service.DuplicateEventCode as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error))
