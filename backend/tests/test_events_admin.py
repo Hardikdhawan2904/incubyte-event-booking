@@ -1,7 +1,8 @@
 import pytest
+from sqlalchemy import select
 
+from app.bookings.models import Booking
 from app.events.models import Event
-
 
 EVENT = {
     "code": "COLDPLAY-MUM",
@@ -133,3 +134,23 @@ def test_non_admin_cannot_delete_event(client, admin_headers, user_headers):
     event_id = create_event(client, admin_headers).json()["id"]
 
     assert client.delete(f"/api/events/{event_id}", headers=user_headers).status_code == 403
+
+
+def test_cannot_delete_event_with_confirmed_bookings(client, db, admin_headers, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=10)
+    client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=user_headers)
+
+    response = client.delete(f"/api/events/{event.id}", headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Event has confirmed bookings; they must be cancelled first"
+    assert db.get(Event, event.id) is not None
+
+
+def test_can_delete_event_whose_bookings_are_all_cancelled(client, db, admin_headers, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=10)
+    booking_id = client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=user_headers).json()["id"]
+    client.post(f"/api/bookings/{booking_id}/cancel", headers=user_headers)
+
+    assert client.delete(f"/api/events/{event.id}", headers=admin_headers).status_code == 204
+    assert db.scalar(select(Booking)) is None  # cancelled bookings go with the event
