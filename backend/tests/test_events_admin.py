@@ -72,3 +72,43 @@ def test_create_event_rejects_duplicate_code_case_insensitively(client, admin_he
 
     assert response.status_code == 409
     assert response.json()["detail"] == "Event code COLDPLAY-MUM already exists"
+
+
+def update_event(client, headers, event_id, **overrides):
+    return client.put(f"/api/events/{event_id}", json={**EVENT, **overrides}, headers=headers)
+
+
+def test_admin_updates_event(client, admin_headers):
+    event_id = create_event(client, admin_headers).json()["id"]
+
+    response = update_event(client, admin_headers, event_id, name="Coldplay: Encore", price="5000.50")
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Coldplay: Encore"
+    assert response.json()["price"] == "5000.50"
+
+
+def test_update_can_keep_the_events_own_code(client, admin_headers):
+    event_id = create_event(client, admin_headers).json()["id"]
+
+    assert update_event(client, admin_headers, event_id, code="COLDPLAY-MUM").status_code == 200
+
+
+def test_update_rejects_code_used_by_another_event(client, admin_headers):
+    create_event(client, admin_headers, code="TAKEN")
+    event_id = create_event(client, admin_headers, code="MINE").json()["id"]
+
+    response = update_event(client, admin_headers, event_id, code="taken")
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Event code TAKEN already exists"
+
+
+def test_update_unknown_event_returns_404(client, admin_headers):
+    assert update_event(client, admin_headers, 999).status_code == 404
+
+
+def test_non_admin_cannot_update_event(client, admin_headers, user_headers):
+    event_id = create_event(client, admin_headers).json()["id"]
+
+    assert update_event(client, user_headers, event_id).status_code == 403
