@@ -1,0 +1,25 @@
+from sqlalchemy import select
+
+from app.auth.models import User
+
+
+def register(client, email="asha@example.com", password="s3cret-pass"):
+    return client.post("/api/auth/register", json={"email": email, "password": password})
+
+
+def test_register_creates_user_without_exposing_password(client):
+    response = register(client)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["email"] == "asha@example.com"
+    assert body["is_admin"] is False
+    assert "password" not in body and "password_hash" not in body
+
+
+def test_register_stores_password_hashed(client, db):
+    register(client, password="s3cret-pass")
+
+    user = db.scalar(select(User).where(User.email == "asha@example.com"))
+    assert user.password_hash != "s3cret-pass"
+    assert user.password_hash.startswith("$2b$")
