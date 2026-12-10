@@ -76,4 +76,5 @@ if __name__ == "__main__":  # pragma: no cover
     from app.core.db import SessionLocal
 
     with SessionLocal() as session:
-        print(f"Added {seed_events(session, get_now())} events")
+        added = seed_events(session, get_now())
+        print(f"Added {added} event{'' if added == 1 else 's'}")
