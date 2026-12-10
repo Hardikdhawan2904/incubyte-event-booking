@@ -1,9 +1,10 @@
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import exists, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.bookings.models import Booking, BookingStatus
 from app.events.models import Event
 from app.events.schemas import EventIn, EventSearch
 
@@ -16,6 +17,11 @@ class DuplicateEventCode(Exception):
 class EventNotFound(Exception):
     def __init__(self):
         super().__init__("Event not found")
+
+
+class EventHasBookings(Exception):
+    def __init__(self):
+        super().__init__("Event has confirmed bookings; they must be cancelled first")
 
 
 def create_event(db: Session, data: EventIn) -> Event:
@@ -41,7 +47,18 @@ def get_event(db: Session, event_id: int) -> Event:
 
 
 def delete_event(db: Session, event_id: int) -> None:
-    db.delete(get_event(db, event_id))
+    # Lock the event row first: a booking must UPDATE this row, so none can slip in
+    # between the check and the delete (the FK cascade would silently remove it).
+    event = db.get(Event, event_id, with_for_update=True)
+    if event is None:
+        raise EventNotFound
+    has_confirmed = db.scalar(
+        select(exists().where(Booking.event_id == event_id, Booking.status == BookingStatus.confirmed))
+    )
+    if has_confirmed:
+        db.rollback()
+        raise EventHasBookings
+    db.delete(event)
     db.commit()
 
 

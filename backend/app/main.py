@@ -19,6 +19,7 @@ ERROR_STATUS = {
     auth.InvalidCredentials: status.HTTP_401_UNAUTHORIZED,
     events.EventNotFound: status.HTTP_404_NOT_FOUND,
     events.DuplicateEventCode: status.HTTP_409_CONFLICT,
+    events.EventHasBookings: status.HTTP_409_CONFLICT,
     bookings.EventAlreadyStarted: status.HTTP_409_CONFLICT,
     bookings.NotEnoughSeats: status.HTTP_409_CONFLICT,
     bookings.BookingNotFound: status.HTTP_404_NOT_FOUND,
