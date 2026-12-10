@@ -1,9 +1,11 @@
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.auth.dependencies import require_admin
+from app.auth.dependencies import get_current_user, require_admin
+from app.core.clock import get_now
 from app.core.db import get_db
 from app.events import service
 from app.events.schemas import EventIn, EventOut
@@ -11,6 +13,12 @@ from app.events.schemas import EventIn, EventOut
 router = APIRouter(prefix="/api/events", tags=["events"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+Now = Annotated[datetime, Depends(get_now)]
+
+
+@router.get("", response_model=list[EventOut], dependencies=[Depends(get_current_user)])
+def list_upcoming_events(db: DbSession, now: Now):
+    return service.list_upcoming(db, now)
 
 
 @router.post(

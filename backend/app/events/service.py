@@ -1,3 +1,6 @@
+from datetime import datetime
+
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -40,6 +43,10 @@ def get_event(db: Session, event_id: int) -> Event:
 def delete_event(db: Session, event_id: int) -> None:
     db.delete(get_event(db, event_id))
     db.commit()
+
+
+def list_upcoming(db: Session, now: datetime) -> list[Event]:
+    return list(db.scalars(select(Event).where(Event.starts_at > now).order_by(Event.starts_at)))
 
 
 def _commit_unique_code(db: Session, code: str) -> None:
