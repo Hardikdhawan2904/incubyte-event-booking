@@ -3,13 +3,20 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 class RegisterRequest(BaseModel):
     email: EmailStr
-    # bcrypt only uses the first 72 bytes; reject longer instead of silently truncating.
-    password: str = Field(min_length=8, max_length=72)
+    password: str = Field(min_length=8)
 
     @field_validator("email")
     @classmethod
     def lowercase_email(cls, email: str) -> str:
         return email.lower()
+
+    @field_validator("password")
+    @classmethod
+    def fits_bcrypt_limit(cls, password: str) -> str:
+        # bcrypt only uses the first 72 bytes; reject longer instead of silently truncating.
+        if len(password.encode()) > 72:
+            raise ValueError("Password must be at most 72 bytes")
+        return password
 
 
 class UserOut(BaseModel):
