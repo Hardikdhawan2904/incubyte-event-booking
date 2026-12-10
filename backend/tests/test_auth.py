@@ -82,3 +82,19 @@ def test_login_returns_bearer_token_for_valid_credentials(client):
     assert body["token_type"] == "bearer"
     claims = jwt.decode(body["access_token"], settings.jwt_secret, algorithms=["HS256"])
     assert claims["sub"] == str(user_id)
+
+
+def test_login_rejects_wrong_password(client):
+    register(client)
+
+    response = login(client, password="wrong-password")
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid email or password"
+
+
+def test_login_rejects_unknown_email_with_same_message(client):
+    response = login(client, email="nobody@example.com")
+
+    assert response.status_code == 401
+    assert response.json()["detail"] == "Invalid email or password"
