@@ -51,7 +51,9 @@ SEED_EVENTS = [
 
 def _starts_at(schedule, now: datetime) -> datetime:
     if schedule == STARTED:
-        return now - timedelta(hours=1)
+        an_hour_ago = now - timedelta(hours=1)
+        # Real shows start on the hour or half hour, not at 03:23.
+        return an_hour_ago.replace(minute=an_hour_ago.minute // 30 * 30, second=0, microsecond=0)
     days, at = schedule
     local_day = now.astimezone(IST).date() + timedelta(days=days)
     return datetime.combine(local_day, time.fromisoformat(at), tzinfo=IST)
