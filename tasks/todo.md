@@ -5,13 +5,14 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 ## 0. Skeleton
 - [x] git init, .gitignore, .env.example, docker-compose (Postgres 17 + events_test DB)
 - [x] venv + pinned requirements
-- [ ] Health check `GET /api/health` (red → green)
-- [ ] Test DB fixture: fresh schema per test on `events_test`
+- [x] Health check `GET /api/health` (red → green)
+- [x] Test DB fixture: schema per session, TRUNCATE per test on `events_test`
 
 ## 1. Auth
-- [ ] register: 201, password stored hashed
-- [ ] register: duplicate email → 409
-- [ ] register: invalid email / short password → 422
+- [x] register: 201, password stored hashed
+- [x] register: duplicate email → 409 (case-insensitive)
+- [x] register: invalid email / password <8 chars or >72 bytes → 422
+- [x] Alembic initial migration (users)
 - [ ] login: returns JWT
 - [ ] login: bad credentials → 401
 - [ ] current-user dependency: missing/invalid token → 401
