@@ -24,3 +24,13 @@ def create_event(body: EventIn, db: DbSession):
         return service.create_event(db, body)
     except service.DuplicateEventCode as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error))
+
+
+@router.put("/{event_id}", response_model=EventOut, dependencies=[Depends(require_admin)])
+def update_event(event_id: int, body: EventIn, db: DbSession):
+    try:
+        return service.update_event(db, event_id, body)
+    except service.EventNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
+    except service.DuplicateEventCode as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error))
