@@ -1,3 +1,5 @@
+import pytest
+
 
 EVENT = {
     "code": "COLDPLAY-MUM",
@@ -33,3 +35,31 @@ def test_non_admin_cannot_create_event(client, user_headers):
 
 def test_anonymous_cannot_create_event(client):
     assert create_event(client, headers={}).status_code == 401
+
+
+def test_event_code_is_trimmed_and_uppercased(client, admin_headers):
+    response = create_event(client, admin_headers, code="  coldplay-mum ")
+
+    assert response.json()["code"] == "COLDPLAY-MUM"
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("code", "AB"),  # too short
+        ("code", "A" * 21),  # too long
+        ("code", "BAD CODE!"),  # only A-Z, 0-9 and hyphen
+        ("name", "   "),
+        ("venue", ""),
+        ("category", "opera"),
+        ("starts_at", "2030-01-18T19:30:00"),  # no timezone: ambiguous
+        ("price", "-1.00"),
+        ("price", "10.005"),  # more than 2 decimal places
+        ("seats_available", -1),
+        ("seats_available", 2.5),
+    ],
+)
+def test_create_event_rejects_invalid_field(client, admin_headers, field, value):
+    response = create_event(client, admin_headers, **{field: value})
+
+    assert response.status_code == 422
