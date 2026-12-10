@@ -49,3 +49,15 @@ backend/app/
 - Services raise plain exceptions (`EventNotFound`, `DuplicateEventCode`, ...) that carry the user-facing message and know nothing about HTTP.
 - `app/main.py` holds one `ERROR_STATUS` table mapping each exception to a status code. Routers have no try/except, and the services can be tested and reused without FastAPI.
 - Unique rules (email, event code) are enforced by DB unique indexes, not by a SELECT first. Check-then-insert has a race: two requests can both see "free" and both insert. Only the specific constraint name is translated; any other DB error still surfaces as a 500 instead of being mislabelled.
+
+## Booking and concurrency
+- **Seats are taken with one conditional UPDATE:**
+  `UPDATE events SET seats_available = seats_available - :n WHERE id = :id AND seats_available >= :n AND starts_at > :now RETURNING price`.
+  The check and the decrement are a single atomic statement, so two users racing for the last seats can't both succeed: Postgres row-locks during the UPDATE, and the second one re-checks `seats_available >= :n` against the committed value. 0 rows updated → the booking is rejected and nothing changed.
+  - vs `SELECT ... FOR UPDATE`: same safety, but the lock is held across Python round trips and the rules are split between SQL and Python. The conditional UPDATE needs no explicit lock.
+  - When 0 rows come back, the service reads the event once to give the *reason* (404 not found / 409 started / 409 not enough seats). That read only builds the error message; it doesn't decide anything.
+- **DB CHECK `seats_available >= 0`:** a last line of defence. Even a future bug can't oversell; Postgres refuses the write.
+- **Booking stores `unit_price` and `total_price`,** both frozen at booking time, so the receipt stays right after an admin changes the price. Money is `NUMERIC(10,2)` / `Decimal`.
+- **`tickets` is a strict integer ≥ 1:** `2.5`, `"2"` and `true` are 422, not silently coerced.
+- **Status codes:** malformed input → 422; valid input that conflicts with current state (sold out, already started, already cancelled) → 409; someone else's booking → 403.
+- **`GET /api/bookings/me`:** all of the user's bookings including cancelled, newest first, each with an embedded event summary and a server-computed `can_cancel` (confirmed and event not started), so the UI doesn't re-implement the rule. Events are loaded with the bookings in one query, avoiding N+1.
