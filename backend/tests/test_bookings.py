@@ -80,3 +80,11 @@ def test_booking_unknown_event_returns_404(client, user_headers, frozen_now):
 
 def test_booking_requires_login(client, frozen_now, make_event):
     assert book(client, {}, make_event().id, 1).status_code == 401
+
+
+def test_not_enough_seats_message_uses_singular_for_one_seat(client, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=1)
+
+    response = book(client, user_headers, event.id, 2)
+
+    assert response.json()["detail"] == "Only 1 seat available"
