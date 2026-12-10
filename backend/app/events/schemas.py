@@ -10,6 +10,7 @@ from pydantic import (
     Field,
     StringConstraints,
     field_serializer,
+    model_validator,
 )
 
 from app.events.models import Category
@@ -46,3 +47,23 @@ class EventOut(EventIn):
     @field_serializer("starts_at")
     def as_utc(self, starts_at: datetime) -> datetime:
         return starts_at.astimezone(UTC)
+
+
+class EventSearch(BaseModel):
+    """Search filters; all optional, combined with AND. Ranges are inclusive."""
+
+    name: str | None = None
+    venue: str | None = None
+    category: Category | None = None
+    date_from: AwareDatetime | None = None
+    date_to: AwareDatetime | None = None
+    min_price: Annotated[Decimal, Field(ge=0)] | None = None
+    max_price: Annotated[Decimal, Field(ge=0)] | None = None
+
+    @model_validator(mode="after")
+    def ranges_are_ordered(self) -> "EventSearch":
+        if self.date_from and self.date_to and self.date_from > self.date_to:
+            raise ValueError("date_from must be on or before date_to")
+        if self.min_price is not None and self.max_price is not None and self.min_price > self.max_price:
+            raise ValueError("min_price must not exceed max_price")
+        return self

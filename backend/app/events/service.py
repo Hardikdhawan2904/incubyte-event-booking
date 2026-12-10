@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.events.models import Event
-from app.events.schemas import EventIn
+from app.events.schemas import EventIn, EventSearch
 
 
 class DuplicateEventCode(Exception):
@@ -47,6 +47,26 @@ def delete_event(db: Session, event_id: int) -> None:
 
 def list_upcoming(db: Session, now: datetime) -> list[Event]:
     return list(db.scalars(select(Event).where(Event.starts_at > now).order_by(Event.starts_at)))
+
+
+def search(db: Session, now: datetime, filters: EventSearch) -> list[Event]:
+    query = select(Event).where(Event.starts_at > now).order_by(Event.starts_at)
+    if filters.name:
+        # autoescape: a user typing "%" or "_" searches for that character, not a wildcard
+        query = query.where(Event.name.icontains(filters.name, autoescape=True))
+    if filters.venue:
+        query = query.where(Event.venue.icontains(filters.venue, autoescape=True))
+    if filters.category:
+        query = query.where(Event.category == filters.category)
+    if filters.date_from:
+        query = query.where(Event.starts_at >= filters.date_from)
+    if filters.date_to:
+        query = query.where(Event.starts_at <= filters.date_to)
+    if filters.min_price is not None:
+        query = query.where(Event.price >= filters.min_price)
+    if filters.max_price is not None:
+        query = query.where(Event.price <= filters.max_price)
+    return list(db.scalars(query))
 
 
 def _commit_unique_code(db: Session, code: str) -> None:
