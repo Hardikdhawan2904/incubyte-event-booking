@@ -4,7 +4,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import User
-from app.bookings.models import Booking
+from app.bookings.models import Booking, BookingStatus
 from app.events.models import Event
 from app.events.service import get_event
 
@@ -17,6 +17,21 @@ class EventAlreadyStarted(Exception):
 class NotEnoughSeats(Exception):
     def __init__(self, available: int):
         super().__init__(f"Only {available} seats available")
+
+
+class BookingNotFound(Exception):
+    def __init__(self):
+        super().__init__("Booking not found")
+
+
+class NotYourBooking(Exception):
+    def __init__(self):
+        super().__init__("You can only cancel your own bookings")
+
+
+class BookingAlreadyCancelled(Exception):
+    def __init__(self):
+        super().__init__("Booking is already cancelled")
 
 
 def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) -> Booking:
@@ -39,6 +54,33 @@ def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) ->
     )
     db.add(booking)
     db.commit()  # seat decrement and booking row commit together, or not at all
+    return booking
+
+
+def cancel(db: Session, user: User, booking_id: int, now: datetime) -> Booking:
+    booking = db.get(Booking, booking_id)
+    if booking is None:
+        raise BookingNotFound
+    if booking.user_id != user.id:
+        raise NotYourBooking
+    if booking.event.starts_at <= now:
+        raise EventAlreadyStarted
+    # Conditional UPDATE: if two cancels race, only one matches the confirmed row,
+    # so seats are returned exactly once.
+    cancelled = db.execute(
+        update(Booking)
+        .where(Booking.id == booking_id, Booking.status == BookingStatus.confirmed)
+        .values(status=BookingStatus.cancelled)
+    )
+    if cancelled.rowcount == 0:
+        db.rollback()
+        raise BookingAlreadyCancelled
+    db.execute(
+        update(Event)
+        .where(Event.id == booking.event_id)
+        .values(seats_available=Event.seats_available + booking.tickets)
+    )
+    db.commit()  # status change and seat return commit together
     return booking
 
 

@@ -31,3 +31,8 @@ def list_my_bookings(user: CurrentUser, db: DbSession, now: Now):
         )
         for booking in service.my_bookings(db, user)
     ]
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=BookingOut)
+def cancel_booking(booking_id: int, user: CurrentUser, db: DbSession, now: Now):
+    return service.cancel(db, user, booking_id, now)

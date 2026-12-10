@@ -21,6 +21,9 @@ ERROR_STATUS = {
     events.DuplicateEventCode: status.HTTP_409_CONFLICT,
     bookings.EventAlreadyStarted: status.HTTP_409_CONFLICT,
     bookings.NotEnoughSeats: status.HTTP_409_CONFLICT,
+    bookings.BookingNotFound: status.HTTP_404_NOT_FOUND,
+    bookings.NotYourBooking: status.HTTP_403_FORBIDDEN,
+    bookings.BookingAlreadyCancelled: status.HTTP_409_CONFLICT,
 }
 
 
