@@ -10,6 +10,15 @@ class EmailAlreadyRegistered(Exception):
     pass
 
 
+class InvalidCredentials(Exception):
+    pass
+
+
+# Checked when the email is unknown, so both failure paths cost one bcrypt call
+# and response time doesn't reveal whether an email is registered.
+_DUMMY_HASH = hash_password("timing-equaliser")
+
+
 def register_user(db: Session, email: str, password: str) -> User:
     user = User(email=email, password_hash=hash_password(password))
     db.add(user)
@@ -24,5 +33,7 @@ def register_user(db: Session, email: str, password: str) -> User:
 
 def login(db: Session, email: str, password: str) -> str:
     user = db.scalar(select(User).where(User.email == email.lower()))
-    verify_password(password, user.password_hash)
+    password_ok = verify_password(password, user.password_hash if user else _DUMMY_HASH)
+    if user is None or not password_ok:
+        raise InvalidCredentials
     return create_access_token(user.id)

@@ -22,4 +22,7 @@ def register(body: RegisterRequest, db: DbSession):
 
 @router.post("/login", response_model=TokenOut)
 def login(body: LoginRequest, db: DbSession):
-    return TokenOut(access_token=service.login(db, body.email, body.password))
+    try:
+        return TokenOut(access_token=service.login(db, body.email, body.password))
+    except service.InvalidCredentials:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
