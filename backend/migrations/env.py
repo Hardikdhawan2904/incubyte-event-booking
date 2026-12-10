@@ -6,6 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 import app.auth.models  # noqa: F401  (registers tables on Base.metadata)
+import app.bookings.models  # noqa: F401
 import app.events.models  # noqa: F401
 from app.core.config import settings
 from app.core.db import Base
