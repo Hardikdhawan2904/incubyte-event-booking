@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 import pytest
@@ -40,3 +41,42 @@ def test_booking_rejects_invalid_ticket_count_and_keeps_seats(client, db, user_h
     db.refresh(event)
     assert event.seats_available == 10
     assert db.scalar(select(Booking)) is None
+
+
+def test_booking_more_tickets_than_available_is_rejected(client, db, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=3)
+
+    response = book(client, user_headers, event.id, 4)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Only 3 seats available"
+    db.refresh(event)
+    assert event.seats_available == 3
+
+
+def test_booking_all_remaining_seats_is_allowed(client, db, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=3)
+
+    assert book(client, user_headers, event.id, 3).status_code == 201
+    db.refresh(event)
+    assert event.seats_available == 0
+
+
+@pytest.mark.parametrize("starts_in", [timedelta(0), timedelta(hours=-1)])
+def test_booking_started_or_past_event_is_rejected(client, db, user_headers, frozen_now, make_event, starts_in):
+    event = make_event(starts_at=frozen_now + starts_in, seats_available=10)
+
+    response = book(client, user_headers, event.id, 1)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Event has already started"
+    db.refresh(event)
+    assert event.seats_available == 10
+
+
+def test_booking_unknown_event_returns_404(client, user_headers, frozen_now):
+    assert book(client, user_headers, 999, 1).status_code == 404
+
+
+def test_booking_requires_login(client, frozen_now, make_event):
+    assert book(client, {}, make_event().id, 1).status_code == 401
