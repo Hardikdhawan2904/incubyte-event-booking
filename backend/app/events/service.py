@@ -10,30 +10,42 @@ class DuplicateEventCode(Exception):
         super().__init__(f"Event code {code} already exists")
 
 
-def create_event(db: Session, data: EventIn) -> Event:
-    event = Event(**data.model_dump())
-    db.add(event)
-    try:
-        db.commit()  # the unique index on code is the source of truth (race-free)
-    except IntegrityError:
-        db.rollback()
-        raise DuplicateEventCode(data.code)
-    return event
-
-
 class EventNotFound(Exception):
     pass
 
 
+def create_event(db: Session, data: EventIn) -> Event:
+    event = Event(**data.model_dump())
+    db.add(event)
+    _commit_unique_code(db, data.code)
+    return event
+
+
 def update_event(db: Session, event_id: int, data: EventIn) -> Event:
+    event = get_event(db, event_id)
+    for field, value in data.model_dump().items():
+        setattr(event, field, value)
+    _commit_unique_code(db, data.code)
+    return event
+
+
+def get_event(db: Session, event_id: int) -> Event:
     event = db.get(Event, event_id)
     if event is None:
         raise EventNotFound
-    for field, value in data.model_dump().items():
-        setattr(event, field, value)
+    return event
+
+
+def _commit_unique_code(db: Session, code: str) -> None:
+    """Commit, turning a clash on the unique code index into DuplicateEventCode.
+
+    The index, not a SELECT beforehand, is the source of truth: two admins saving the
+    same code at once can't both pass. Any other integrity error is re-raised untouched.
+    """
     try:
         db.commit()
-    except IntegrityError:
+    except IntegrityError as error:
         db.rollback()
-        raise DuplicateEventCode(data.code)
-    return event
+        if getattr(error.orig.diag, "constraint_name", None) == "events_code_key":
+            raise DuplicateEventCode(code) from error
+        raise
