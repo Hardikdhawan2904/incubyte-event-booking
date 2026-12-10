@@ -46,7 +46,7 @@ def delete_event(db: Session, event_id: int) -> None:
 
 
 def list_upcoming(db: Session, now: datetime) -> list[Event]:
-    return list(db.scalars(select(Event).where(Event.starts_at > now).order_by(Event.starts_at)))
+    return search(db, now, EventSearch())
 
 
 def search(db: Session, now: datetime, filters: EventSearch) -> list[Event]:
