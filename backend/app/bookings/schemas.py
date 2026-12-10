@@ -1,13 +1,15 @@
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 from app.bookings.models import BookingStatus
 
 
 class BookingRequest(BaseModel):
-    tickets: int
+    # strict: 2.5, "2" and true are rejected instead of coerced
+    tickets: Annotated[int, Field(strict=True, ge=1)]
 
 
 class BookingOut(BaseModel):
