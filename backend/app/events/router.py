@@ -34,3 +34,13 @@ def update_event(event_id: int, body: EventIn, db: DbSession):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
     except service.DuplicateEventCode as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error))
+
+
+@router.delete(
+    "/{event_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_admin)]
+)
+def delete_event(event_id: int, db: DbSession) -> None:
+    try:
+        service.delete_event(db, event_id)
+    except service.EventNotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")

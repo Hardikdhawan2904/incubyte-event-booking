@@ -36,6 +36,11 @@ def get_event(db: Session, event_id: int) -> Event:
     return event
 
 
+def delete_event(db: Session, event_id: int) -> None:
+    db.delete(get_event(db, event_id))
+    db.commit()
+
+
 def _commit_unique_code(db: Session, code: str) -> None:
     """Commit, turning a clash on the unique code index into DuplicateEventCode.
 
