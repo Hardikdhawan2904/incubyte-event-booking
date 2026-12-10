@@ -1,5 +1,7 @@
+from datetime import UTC, datetime, timedelta
+
 import jwt
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.auth.models import User
 from app.core.config import settings
@@ -98,3 +100,47 @@ def test_login_rejects_unknown_email_with_same_message(client):
 
     assert response.status_code == 401
     assert response.json()["detail"] == "Invalid email or password"
+
+
+def bearer(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_me_returns_current_user_for_valid_token(client):
+    register(client)
+    token = login(client).json()["access_token"]
+
+    response = client.get("/api/auth/me", headers=bearer(token))
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "asha@example.com"
+
+
+def test_me_rejects_missing_token(client):
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_me_rejects_tampered_token(client):
+    forged = jwt.encode({"sub": "1"}, "an-attacker-guessed-secret-of-32-plus-bytes", algorithm="HS256")
+
+    assert client.get("/api/auth/me", headers=bearer(forged)).status_code == 401
+
+
+def test_me_rejects_expired_token(client):
+    user_id = register(client).json()["id"]
+    expired = jwt.encode(
+        {"sub": str(user_id), "exp": datetime.now(UTC) - timedelta(minutes=1)},
+        settings.jwt_secret,
+        algorithm="HS256",
+    )
+
+    assert client.get("/api/auth/me", headers=bearer(expired)).status_code == 401
+
+
+def test_me_rejects_token_for_deleted_user(client, db):
+    register(client)
+    token = login(client).json()["access_token"]
+    db.execute(delete(User))
+    db.commit()
+
+    assert client.get("/api/auth/me", headers=bearer(token)).status_code == 401
