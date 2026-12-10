@@ -8,7 +8,7 @@ from app.auth.dependencies import get_current_user, require_admin
 from app.core.clock import get_now
 from app.core.db import get_db
 from app.events import service
-from app.events.schemas import EventIn, EventOut, EventSearch
+from app.events.schemas import AddSeatsRequest, EventIn, EventOut, EventSearch
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
@@ -46,3 +46,8 @@ def update_event(event_id: int, body: EventIn, db: DbSession):
 )
 def delete_event(event_id: int, db: DbSession) -> None:
     service.delete_event(db, event_id)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventOut, dependencies=[Depends(require_admin)])
+def add_seats(event_id: int, body: AddSeatsRequest, db: DbSession):
+    return service.add_seats(db, event_id, body.seats)

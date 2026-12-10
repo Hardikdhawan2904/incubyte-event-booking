@@ -67,3 +67,7 @@ class EventSearch(BaseModel):
         if self.min_price is not None and self.max_price is not None and self.min_price > self.max_price:
             raise ValueError("min_price must not exceed max_price")
         return self
+
+
+class AddSeatsRequest(BaseModel):
+    seats: Annotated[int, Field(strict=True, ge=1)]

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -43,6 +43,17 @@ def get_event(db: Session, event_id: int) -> Event:
 def delete_event(db: Session, event_id: int) -> None:
     db.delete(get_event(db, event_id))
     db.commit()
+
+
+def add_seats(db: Session, event_id: int, seats: int) -> Event:
+    # Increment in SQL, not Python, so a booking committed meanwhile isn't overwritten.
+    updated = db.execute(
+        update(Event).where(Event.id == event_id).values(seats_available=Event.seats_available + seats)
+    )
+    if updated.rowcount == 0:
+        raise EventNotFound
+    db.commit()
+    return get_event(db, event_id)
 
 
 def list_upcoming(db: Session, now: datetime) -> list[Event]:
