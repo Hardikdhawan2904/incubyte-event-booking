@@ -1,6 +1,8 @@
+import jwt
 from sqlalchemy import select
 
 from app.auth.models import User
+from app.core.config import settings
 
 
 def register(client, email="asha@example.com", password="s3cret-pass"):
@@ -64,3 +66,19 @@ def test_register_measures_password_limit_in_bytes_not_characters(client):
     response = register(client, password="é" * 40)  # 40 characters, 80 bytes in UTF-8
 
     assert response.status_code == 422
+
+
+def login(client, email="asha@example.com", password="s3cret-pass"):
+    return client.post("/api/auth/login", json={"email": email, "password": password})
+
+
+def test_login_returns_bearer_token_for_valid_credentials(client):
+    user_id = register(client).json()["id"]
+
+    response = login(client)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"
+    claims = jwt.decode(body["access_token"], settings.jwt_secret, algorithms=["HS256"])
+    assert claims["sub"] == str(user_id)
