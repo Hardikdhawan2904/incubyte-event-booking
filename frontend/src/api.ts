@@ -1,0 +1,74 @@
+export type Category = 'concert' | 'conference' | 'sports' | 'theatre'
+
+export type Event = {
+  id: number
+  code: string
+  name: string
+  venue: string
+  category: Category
+  starts_at: string
+  price: string
+  seats_available: number
+}
+
+export type Booking = {
+  id: number
+  event_id: number
+  tickets: number
+  unit_price: string
+  total_price: string
+  booked_at: string
+  status: 'confirmed' | 'cancelled'
+}
+
+export type MyBooking = Booking & {
+  event: Pick<Event, 'id' | 'code' | 'name' | 'venue' | 'category' | 'starts_at'>
+  can_cancel: boolean
+}
+
+export type User = { id: number; email: string; is_admin: boolean }
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+const TOKEN_KEY = 'boxoffice.token'
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+}
+
+type Options = { method?: string; body?: unknown }
+
+export async function api<T = unknown>(path: string, { method = 'GET', body }: Options = {}): Promise<T> {
+  const headers = new Headers()
+  const token = tokenStore.get()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  if (body !== undefined) headers.set('Content-Type', 'application/json')
+
+  const response = await fetch(path, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+
+  if (response.status === 401) tokenStore.clear()
+  if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
+  if (response.status === 204) return undefined as T
+  return response.json()
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  const { detail } = await response.json().catch(() => ({ detail: undefined }))
+  if (typeof detail === 'string') return detail
+  // FastAPI validation errors are a list; the first one is enough to act on.
+  if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg).replace(/^Value error, /, '')
+  return 'Something went wrong. Please try again.'
+}
