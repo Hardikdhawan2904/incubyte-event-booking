@@ -78,7 +78,8 @@ def test_create_event_rejects_duplicate_code_case_insensitively(client, admin_he
 
 
 def update_event(client, headers, event_id, **overrides):
-    return client.put(f"/api/events/{event_id}", json={**EVENT, **overrides}, headers=headers)
+    details = {k: v for k, v in EVENT.items() if k != "seats_available"}  # PUT doesn't take seats
+    return client.put(f"/api/events/{event_id}", json={**details, **overrides}, headers=headers)
 
 
 def test_admin_updates_event(client, admin_headers):

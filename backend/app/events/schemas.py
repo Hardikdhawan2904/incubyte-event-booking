@@ -27,14 +27,29 @@ EventCode = Annotated[
 NonBlank = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
 
-class EventIn(BaseModel):
+class EventDetails(BaseModel):
     code: EventCode
     name: NonBlank
     venue: NonBlank
     category: Category
     starts_at: AwareDatetime
     price: Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=2)]
+
+
+class EventIn(EventDetails):
     seats_available: Annotated[int, Field(ge=0)]
+
+
+class EventUpdate(EventDetails):
+    """PUT body. Seats are left out on purpose: an admin's form can be stale, and
+    saving it would overwrite seats taken by bookings since it was loaded."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def reject_seats(cls, data: object) -> object:
+        if isinstance(data, dict) and "seats_available" in data:
+            raise ValueError("seats_available can't be edited here; use POST /api/events/{id}/add-seats")
+        return data
 
 
 class EventOut(EventIn):

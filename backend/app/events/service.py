@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.bookings.models import Booking, BookingStatus
 from app.events.models import Event
-from app.events.schemas import EventIn, EventSearch
+from app.events.schemas import EventIn, EventSearch, EventUpdate
 
 
 class DuplicateEventCode(Exception):
@@ -31,7 +31,7 @@ def create_event(db: Session, data: EventIn) -> Event:
     return event
 
 
-def update_event(db: Session, event_id: int, data: EventIn) -> Event:
+def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
     event = get_event(db, event_id)
     for field, value in data.model_dump().items():
         setattr(event, field, value)
