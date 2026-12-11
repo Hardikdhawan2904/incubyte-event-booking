@@ -73,3 +73,10 @@ backend/app/
 - The fix: `PUT /api/events/{id}` takes `EventUpdate`, which has no `seats_available`. Seats change only through bookings, cancellations and `add-seats`, each an atomic SQL increment or decrement.
 - Sending `seats_available` in a PUT is a 422 saying "use add-seats" rather than being silently ignored. Hardik: "Silent ignore hides mistakes. I'd rather fail loudly."
 - Sold-out events now say "Sold out." instead of "Only 0 seats available".
+
+## Frontend architecture (Hardik's choices)
+- **Vite dev proxy:** `/api` is forwarded to `localhost:8000`, so the browser sees one origin and no CORS is needed locally. CORS gets added only if frontend and backend are deployed on different domains.
+- **Token in localStorage:** survives a refresh. Trade-off: any script on the page can read it, so an XSS bug would leak it. React escapes rendered text by default, we never use `dangerouslySetInnerHTML`, and tokens expire after 60 minutes. Memory-only storage would log users out on every refresh.
+- **TanStack Query:** loading, error and refetch-after-booking come from one well-known library instead of hand-written `useEffect` state on every page.
+- **TDD where there's logic:** money and date formatting, ticket states (sold out / few left / started), the book modal's stepper and total, cancel rules, and API error handling are test-first (Vitest + Testing Library). Layout and styling are checked with screenshot reviews at 375px and 1280px instead.
+- **Event times are shown in IST** (`Asia/Kolkata`), whatever the viewer's timezone: every venue is in India, and a show's time is the venue's local time.
