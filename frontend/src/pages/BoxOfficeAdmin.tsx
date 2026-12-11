@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { api, type Category, type Event } from '../api'
 import { fieldClass } from '../components/PasswordField'
 import { formatEventDate, formatRupees, fromIstInput, toIstInput } from '../format'
@@ -28,14 +28,14 @@ export function BoxOfficeAdmin() {
           </h1>
           <p className="mt-2 text-ink/70">Upcoming events. Times are in IST.</p>
         </div>
-        {panel?.kind !== 'form' && (
+        {!(panel?.kind === 'form' && !panel.event) && (
           <button type="button" onClick={() => setPanel({ kind: 'form' })} className={solid}>
             New event
           </button>
         )}
       </div>
 
-      {panel?.kind === 'form' && <EventForm key={panel.event?.id ?? 'new'} event={panel.event} onDone={close} />}
+      {panel?.kind === 'form' && !panel.event && <EventForm onDone={close} />}
 
       {events.isPending && <p aria-busy="true" className="font-mono text-[13px] text-ink/70">Loading events…</p>}
       {events.isError && (
@@ -51,9 +51,10 @@ export function BoxOfficeAdmin() {
       )}
 
       {events.isSuccess && events.data.length > 0 && (
-        <div className="overflow-x-auto border border-ink bg-stock">
-          <table className="w-full min-w-[720px] text-left text-[14px]">
-            <thead className="border-b border-ink font-mono text-[12px] tracking-widest text-ink/70 uppercase">
+        // On phones each row becomes a stacked card (no sideways scroll); a table from sm up.
+        <div className="border border-ink bg-stock sm:overflow-x-auto">
+          <table className="w-full text-left text-[14px] max-sm:block sm:min-w-[720px]">
+            <thead className="border-b border-ink font-mono text-[12px] tracking-widest text-ink/70 uppercase max-sm:hidden">
               <tr>
                 <th className="p-3 font-normal">Code</th>
                 <th className="p-3 font-normal">Event</th>
@@ -63,7 +64,7 @@ export function BoxOfficeAdmin() {
                 <th className="p-3 font-normal"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {events.data.map((event) => (
                 <EventRow key={event.id} event={event} panel={panel} setPanel={setPanel} />
               ))}
@@ -76,21 +77,28 @@ export function BoxOfficeAdmin() {
 }
 
 function EventRow({ event, panel, setPanel }: { event: Event; panel: Panel; setPanel: (p: Panel) => void }) {
-  const open = panel && panel.kind !== 'form' && panel.id === event.id ? panel.kind : null
+  const open =
+    panel?.kind === 'form' ? (panel.event?.id === event.id ? 'edit' : null) : panel && panel.id === event.id ? panel.kind : null
 
   return (
     <>
-      <tr className="border-b border-dashed border-ink/40 align-top last:border-b-0">
-        <td className="p-3 font-mono text-[13px]">{event.code}</td>
-        <td className="p-3">
+      <tr className="border-b border-dashed border-ink/40 align-top last:border-b-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-1 max-sm:p-4">
+        <td className="p-3 font-mono text-[13px] max-sm:p-0">{event.code}</td>
+        <td className="p-3 max-sm:order-first max-sm:col-span-2 max-sm:p-0">
           <p className="font-semibold">{event.name}</p>
           <p className="text-ink/70">{event.venue}</p>
         </td>
-        <td className="p-3 font-mono text-[13px] whitespace-nowrap">{formatEventDate(event.starts_at)}</td>
-        <td className="p-3 text-right font-mono">{formatRupees(event.price)}</td>
-        <td className={`p-3 text-right font-mono ${event.seats_available === 0 ? 'text-signal' : ''}`}>{event.seats_available}</td>
-        <td className="p-3">
-          <div className="flex justify-end gap-4">
+        <td className="p-3 font-mono text-[13px] max-sm:p-0 sm:whitespace-nowrap">{formatEventDate(event.starts_at)}</td>
+        <td className="p-3 text-right font-mono max-sm:p-0 max-sm:text-left">
+          <MobileLabel>Price</MobileLabel>
+          {formatRupees(event.price)}
+        </td>
+        <td className={`p-3 text-right font-mono max-sm:p-0 max-sm:text-left ${event.seats_available === 0 ? 'text-signal' : ''}`}>
+          <MobileLabel>Seats left</MobileLabel>
+          {event.seats_available}
+        </td>
+        <td className="p-3 max-sm:col-span-2 max-sm:p-0">
+          <div className="flex justify-end gap-4 max-sm:justify-start">
             <button type="button" onClick={() => setPanel({ kind: 'form', event })} className={textButton}>
               Edit
             </button>
@@ -104,18 +112,20 @@ function EventRow({ event, panel, setPanel }: { event: Event; panel: Panel; setP
         </td>
       </tr>
       {open && (
-        <tr className="border-b border-dashed border-ink/40 bg-paper">
-          <td colSpan={6} className="p-3">
-            {open === 'seats' ? (
-              <AddSeats event={event} onDone={() => setPanel(null)} />
-            ) : (
-              <ConfirmDelete event={event} onDone={() => setPanel(null)} />
-            )}
+        <tr className="border-b border-dashed border-ink/40 bg-paper max-sm:block">
+          <td colSpan={6} className="p-3 max-sm:block">
+            {open === 'edit' && <EventForm event={event} onDone={() => setPanel(null)} />}
+            {open === 'seats' && <AddSeats event={event} onDone={() => setPanel(null)} />}
+            {open === 'delete' && <ConfirmDelete event={event} onDone={() => setPanel(null)} />}
           </td>
         </tr>
       )}
     </>
   )
+}
+
+function MobileLabel({ children }: { children: ReactNode }) {
+  return <span className="mr-2 font-mono text-[12px] tracking-widest text-ink/70 uppercase sm:hidden">{children}</span>
 }
 
 function useEventsChanged() {
@@ -133,6 +143,13 @@ function ErrorLine({ error }: { error: Error | null }) {
 
 function EventForm({ event, onDone }: { event?: Event; onDone: () => void }) {
   const eventsChanged = useEventsChanged()
+  const formRef = useRef<HTMLFormElement>(null)
+  const idBase = useId()
+  const id = (name: string) => `${idBase}-${name}`
+
+  // Focus (and so scroll to) the first field when the form opens.
+  useEffect(() => formRef.current?.querySelector('input')?.focus(), [])
+
   const [fields, setFields] = useState({
     code: event?.code ?? '',
     name: event?.name ?? '',
@@ -175,47 +192,45 @@ function EventForm({ event, onDone }: { event?: Event; onDone: () => void }) {
   const caption = 'font-mono text-[13px] tracking-widest uppercase'
 
   return (
-    <form aria-label={title} onSubmit={submit} className="flex flex-col gap-4 border border-ink bg-stock p-4 sm:p-6">
+    <form ref={formRef} aria-label={title} onSubmit={submit} className="flex flex-col gap-4 border border-ink bg-stock p-4 sm:p-6">
       <h2 className="font-display text-2xl font-bold">{title}</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className={label}>
-          <label className={label}>
-            <span className={caption}>Code</span>
-            <input required aria-describedby="code-hint" value={fields.code} onChange={set('code')} className={`${fieldClass} font-mono uppercase`} />
-          </label>
-          <span id="code-hint" className="text-[12px] text-ink/70">3–20 letters, numbers or dashes.</span>
+          <label htmlFor={id('code')} className={caption}>Code</label>
+          <input id={id('code')} required aria-describedby={id('code-hint')} value={fields.code} onChange={set('code')} className={`${fieldClass} font-mono uppercase`} />
+          <span id={id('code-hint')} className="text-[12px] text-ink/70">3–20 letters, numbers or dashes.</span>
         </div>
-        <label className={label}>
-          <span className={caption}>Category</span>
-          <select value={fields.category} onChange={set('category')} className={`${fieldClass} capitalize`}>
+        <div className={label}>
+          <label htmlFor={id('category')} className={caption}>Category</label>
+          <select id={id('category')} value={fields.category} onChange={set('category')} className={`${fieldClass} capitalize`}>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
             ))}
           </select>
-        </label>
-        <label className={label}>
-          <span className={caption}>Name</span>
-          <input required value={fields.name} onChange={set('name')} className={fieldClass} />
-        </label>
-        <label className={label}>
-          <span className={caption}>Venue</span>
-          <input required value={fields.venue} onChange={set('venue')} className={fieldClass} />
-        </label>
-        <label className={label}>
-          <span className={caption}>Starts (IST)</span>
-          <input type="datetime-local" required value={fields.startsAt} onChange={set('startsAt')} className={fieldClass} />
-        </label>
-        <label className={label}>
-          <span className={caption}>Price (₹)</span>
-          <input type="number" required min="0" step="0.01" value={fields.price} onChange={set('price')} className={fieldClass} />
-        </label>
+        </div>
+        <div className={label}>
+          <label htmlFor={id('name')} className={caption}>Name</label>
+          <input id={id('name')} required value={fields.name} onChange={set('name')} className={fieldClass} />
+        </div>
+        <div className={label}>
+          <label htmlFor={id('venue')} className={caption}>Venue</label>
+          <input id={id('venue')} required value={fields.venue} onChange={set('venue')} className={fieldClass} />
+        </div>
+        <div className={label}>
+          <label htmlFor={id('starts')} className={caption}>Starts (IST)</label>
+          <input id={id('starts')} type="datetime-local" required value={fields.startsAt} onChange={set('startsAt')} className={fieldClass} />
+        </div>
+        <div className={label}>
+          <label htmlFor={id('price')} className={caption}>Price (₹)</label>
+          <input id={id('price')} type="number" required min="0" step="0.01" value={fields.price} onChange={set('price')} className={fieldClass} />
+        </div>
         {!event && (
-          <label className={label}>
-            <span className={caption}>Seats</span>
-            <input type="number" required min="0" step="1" value={fields.seats} onChange={set('seats')} className={fieldClass} />
-          </label>
+          <div className={label}>
+            <label htmlFor={id('seats')} className={caption}>Seats</label>
+            <input id={id('seats')} type="number" required min="0" step="1" value={fields.seats} onChange={set('seats')} className={fieldClass} />
+          </div>
         )}
       </div>
       {event && <p className="text-[13px] text-ink/70">Seats aren't edited here, so bookings made meanwhile aren't overwritten. Use Add seats.</p>}
