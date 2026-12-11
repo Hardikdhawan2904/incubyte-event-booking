@@ -51,7 +51,7 @@ describe('TicketCard', () => {
   it('stamps sold-out events and disables booking', () => {
     renderCard({ seats_available: 0 })
 
-    expect(screen.getByText('Sold out')).toBeInTheDocument()
+    expect(screen.getByText('SOLD OUT')).toBeInTheDocument() // the rubber stamp
     expect(screen.getByRole('button', { name: 'Sold out' })).toBeDisabled()
   })
 
