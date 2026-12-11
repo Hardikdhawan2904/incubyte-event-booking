@@ -67,3 +67,9 @@ backend/app/
 - Claude wrote most tests and implementations, quickly: a red commit and its green commit are often seconds apart. The red-green order is real (every red was run and seen failing for the right reason), but it was not typed by hand step by step.
 - Hardik made the structural decisions (stack, test DB, layout, auth design, migrations, events schema, delete rule, concurrency strategy, seat CHECK, booking price fields, My Bookings shape) and the design direction. Smaller calls (status codes, password minimum, etc.) were Claude's; they're listed in `tasks/todo.md` for Hardik to accept or change.
 - Commit notes say who did what. They only claim a review where one actually happened.
+
+## PUT doesn't touch seats (Hardik's decision: 422, not silent ignore)
+- The bug: an admin opens the edit form (seats = 10), two tickets get booked (seats = 8), the admin saves, and the form's stale 10 overwrites the 8. Two sold tickets vanish from the count.
+- The fix: `PUT /api/events/{id}` takes `EventUpdate`, which has no `seats_available`. Seats change only through bookings, cancellations and `add-seats`, each an atomic SQL increment or decrement.
+- Sending `seats_available` in a PUT is a 422 saying "use add-seats" rather than being silently ignored. Hardik: "Silent ignore hides mistakes. I'd rather fail loudly."
+- Sold-out events now say "Sold out." instead of "Only 0 seats available".
