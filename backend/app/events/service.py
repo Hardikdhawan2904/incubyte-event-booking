@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import exists, select, update
+from sqlalchemy import distinct, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -20,8 +20,9 @@ class EventNotFound(Exception):
 
 
 class EventHasBookings(Exception):
-    def __init__(self):
-        super().__init__("Event has confirmed bookings; they must be cancelled first")
+    def __init__(self, people: int):
+        holds = "1 person holds" if people == 1 else f"{people} people hold"
+        super().__init__(f"Can't delete: {holds} tickets for this event.")
 
 
 def create_event(db: Session, data: EventIn) -> Event:
@@ -52,12 +53,14 @@ def delete_event(db: Session, event_id: int) -> None:
     event = db.get(Event, event_id, with_for_update=True)
     if event is None:
         raise EventNotFound
-    has_confirmed = db.scalar(
-        select(exists().where(Booking.event_id == event_id, Booking.status == BookingStatus.confirmed))
+    people = db.scalar(
+        select(func.count(distinct(Booking.user_id))).where(
+            Booking.event_id == event_id, Booking.status == BookingStatus.confirmed
+        )
     )
-    if has_confirmed:
+    if people:
         db.rollback()
-        raise EventHasBookings
+        raise EventHasBookings(people)
     db.delete(event)
     db.commit()
 
