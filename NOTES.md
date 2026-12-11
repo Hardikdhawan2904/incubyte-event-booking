@@ -80,3 +80,17 @@ backend/app/
 - **TanStack Query:** loading, error and refetch-after-booking come from one well-known library instead of hand-written `useEffect` state on every page.
 - **TDD where there's logic:** money and date formatting, ticket states (sold out / few left / started), the book modal's stepper and total, cancel rules, and API error handling are test-first (Vitest + Testing Library). Layout and styling are checked with screenshot reviews at 375px and 1280px instead.
 - **Event times are shown in IST** (`Asia/Kolkata`), whatever the viewer's timezone: every venue is in India, and a show's time is the venue's local time.
+
+## Password rules and change password (Hardik's request)
+- Passwords need 8+ characters, a letter, a number and a special character. One `StrongPassword` type in `auth/schemas.py` applies to register and to change-password; the frontend checklist mirrors it, but the API is the real gate.
+- Login doesn't check the rules, so older accounts can still log in.
+- A wrong current password in change-password is **400, not 401**: the token is valid, and the frontend reads any 401 as "session ended" and logs out.
+- Known gap: `python -m app.create_admin` doesn't apply the rules when it creates a new user.
+
+## Deleting an event people hold tickets for (Hardik's copy)
+- Still a 409, but the message says how many **people** (distinct users with confirmed bookings, not bookings) hold tickets: "Can't delete: 2 people hold tickets for this event." The count runs under the same row lock as before.
+
+## Design review changes (Hardik's)
+- One price per event, so cards show "₹X", not "From ₹X". Event codes appear only in Box office.
+- Your tickets: upcoming events soonest first, then past ones most recent first. Sorted in the frontend; the API still returns newest booking first.
+- Box office is a table from 640px up and stacked cards below that; Edit opens under its own row and focuses the form.

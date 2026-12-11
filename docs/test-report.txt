@@ -1,0 +1,136 @@
+Test report, generated 2026-12-11 22:04 UTC at commit 9c67876
+
+== Backend: pytest + coverage (cd backend && pytest --cov=app --cov-report=term-missing) ==
+........................................................................ [ 64%]
+.......................................                                  [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.13.1-final-0 _______________
+
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+app\__init__.py                0      0   100%
+app\auth\__init__.py           0      0   100%
+app\auth\dependencies.py      19      0   100%
+app\auth\models.py             9      0   100%
+app\auth\router.py            21      0   100%
+app\auth\schemas.py           34      0   100%
+app\auth\service.py           37      1    97%   39
+app\bookings\__init__.py       0      0   100%
+app\bookings\models.py        24      0   100%
+app\bookings\router.py        21      0   100%
+app\bookings\schemas.py       28      0   100%
+app\bookings\service.py       54      0   100%
+app\core\__init__.py           0      0   100%
+app\core\clock.py              3      1    67%   6
+app\core\config.py            10      0   100%
+app\core\db.py                11      2    82%   18-19
+app\core\security.py          18      0   100%
+app\core\types.py              4      0   100%
+app\create_admin.py           16      0   100%
+app\events\__init__.py         0      0   100%
+app\events\models.py          22      0   100%
+app\events\router.py          30      0   100%
+app\events\schemas.py         46      0   100%
+app\events\service.py         76      1    99%   115
+app\main.py                   20      0   100%
+app\seed.py                   22      0   100%
+--------------------------------------------------------
+TOTAL                        525      5    99%
+111 passed in 14.54s
+
+== Frontend: Vitest (cd frontend && npm test) ==
+
+ RUN  v5.1.2 <repo>/frontend
+
+ ✓ src/components/TicketCard.test.tsx > TicketCard > shows the name, venue, IST date and the single ticket price, but not the internal code 717ms
+ ✓ src/components/BookModal.test.tsx > BookModal > starts at one ticket with the live total and an honest button label 765ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > calls onBook with the event when Book is pressed 170ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > flags few seats left 43ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > stamps sold-out events and disables booking 46ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > disables booking once the event has started 54ms
+ ✓ src/components/BookModal.test.tsx > BookModal > updates the total as tickets are added 201ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > shows each booking with date, event, venue, tickets and total 332ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > marks cancelled bookings and offers no cancel 72ms
+ ✓ src/components/BookModal.test.tsx > BookModal > cannot go above the seats left 285ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > offers no cancel once the event has started 101ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > lists events with code, time in IST, price and seats left 306ms
+ ✓ src/components/BookModal.test.tsx > BookModal > confirms with the chosen number of tickets 371ms
+ ✓ src/components/BookModal.test.tsx > BookModal > shows why the API refused, and lets the user try again 184ms
+ ✓ src/components/BookModal.test.tsx > BookModal > closes on Escape 67ms
+ ✓ src/auth.test.tsx > auth flow > sends a logged-out visitor to log in, remembering where they were going 974ms
+ ✓ src/pages/Account.test.tsx > Account settings > shows the email and role 1014ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > lists upcoming events as tickets 978ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > cancels after saying exactly what happens, then shows it cancelled 1098ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > filters by category through the URL 671ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > keeps the tickets when the visitor backs out 281ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > searches by name as you type, after a short pause 631ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > shows the API error if cancelling fails 390ms
+ ✓ src/auth.test.tsx > auth flow > returns to that exact place after logging in 1352ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > points to what is on when there are no tickets yet 150ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > says so in plain words when nothing matches 108ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > says so and offers a retry when tickets cannot load 191ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > lists upcoming events soonest first, then past ones most recent first 108ms
+ ✓ src/pages/Account.test.tsx > Account settings > changes the password and says so 1660ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > books tickets, confirms with a toast and shows the seat count drop 704ms
+ ✓ src/auth.test.tsx > auth flow > ignores a next= that points to another site 901ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > opens the book modal straight from a ?book= link 126ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > offers a retry when events fail to load 279ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > adds an event, reading the time as IST 3403ms
+ ✓ src/pages/Account.test.tsx > Account settings > shows the API error when the current password is wrong, and stays logged in 1182ms
+ ✓ src/auth.test.tsx > auth flow > shows the API error when the credentials are wrong 789ms
+ ✓ src/auth.test.tsx > auth flow > logs out from the account menu and forgets the token 283ms
+ ✓ src/auth.test.tsx > auth flow > shows who is logged in and links to account settings from the menu 371ms
+ ✓ src/pages/Account.test.tsx > Account settings > does not send a new password that fails the rules or the confirmation 1163ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > shows the API error when the code is taken, keeping the form 1990ms
+ ✓ src/auth.test.tsx > registering > creates the account when the password is strong and confirmed 1803ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > edits an event without sending seats 894ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > adds seats to an event 687ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > deletes only after confirming 504ms
+ ✓ src/auth.test.tsx > registering > does not send a weak password and says what is missing 1391ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > explains why an event with bookings cannot be deleted 626ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > opens Edit under its own row and puts focus in the form 541ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > puts focus in the New event form 238ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > links every form label to its field explicitly 300ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > sends non-admins back to What’s on 86ms
+ ✓ src/auth.test.tsx > registering > does not send when the two passwords differ 1767ms
+ ✓ src/auth.test.tsx > registering > ticks off each rule as it is met 226ms
+ ✓ src/auth.test.tsx > registering > shows and hides the password with the eye button 283ms
+ ✓ src/api.test.ts > api > returns parsed JSON on success 24ms
+ ✓ src/api.test.ts > api > returns nothing for 204 No Content 5ms
+ ✓ src/api.test.ts > api > sends the stored token as a bearer header and the body as JSON 4ms
+ ✓ src/api.test.ts > api > throws the API detail message with its status 2ms
+ ✓ src/api.test.ts > api > turns a 422 validation list into one readable message 2ms
+ ✓ src/api.test.ts > api > forgets the token when the API says the session is no longer valid 3ms
+ ✓ src/format.test.ts > formatRupees > drops paise when the amount is whole 9ms
+ ✓ src/format.test.ts > formatRupees > groups digits the Indian way 1ms
+ ✓ src/format.test.ts > formatRupees > keeps paise when there are any 1ms
+ ✓ src/format.test.ts > totalPrice > multiplies exactly, without floating-point drift 4ms
+ ✓ src/format.test.ts > formatEventDate > shows the venue time in IST, District style 2ms
+ ✓ src/format.test.ts > formatEventDate > crosses midnight correctly when converting from UTC 3ms
+ ✓ src/format.test.ts > IST form fields > turns a UTC time into the IST value a datetime-local input shows 2ms
+ ✓ src/format.test.ts > IST form fields > reads a datetime-local value as IST 2ms
+ ✓ src/passwordRules.test.ts > unmetPasswordRules > passes a password with 8+ characters, a letter, a number and a special character 10ms
+ ✓ src/passwordRules.test.ts > unmetPasswordRules > lists every rule the password misses, in checklist order 2ms
+ ✓ src/passwordRules.test.ts > unmetPasswordRules > counts a space as a special character, like the API does 1ms
+ ✓ src/ticketState.test.ts > ticketState > is available with plenty of seats before the show 11ms
+ ✓ src/ticketState.test.ts > ticketState > is few-left at 10 seats or fewer 1ms
+ ✓ src/ticketState.test.ts > ticketState > is sold-out at 0 seats 0ms
+ ✓ src/ticketState.test.ts > ticketState > is started from the start time on, even if seats remain 1ms
+ ✓ src/ticketState.test.ts > ticketState > reports started over sold-out: a past show is not bookable either way 0ms
+ ✓ src/filters.test.ts > eventsQuery > uses the plain upcoming list when nothing is filtered 2ms
+ ✓ src/filters.test.ts > eventsQuery > searches by name and venue, trimmed 0ms
+ ✓ src/filters.test.ts > eventsQuery > passes the category through 0ms
+ ✓ src/filters.test.ts > eventsQuery > turns "this week" into a date range from now 1ms
+ ✓ src/filters.test.ts > eventsQuery > turns "this month" into a 30-day range 0ms
+ ✓ src/filters.test.ts > eventsQuery > maps price chips to inclusive bounds 0ms
+ ✓ src/filters.test.ts > eventsQuery > ignores unknown or empty values instead of sending them 0ms
+
+ Test Files  12 passed (12)
+      Tests  82 passed (82)
+   Start at  03:34:56
+   Duration  23.28s (environment 57%, tests 24%, setup 11%, import 7%, transform 1%)
+
+Environment  jsdom was created 12 times · 79.95s total, 57% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
