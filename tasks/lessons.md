@@ -11,3 +11,7 @@
 ## Don't work around bot blocks
 - What happened: Dice served a bot-check page to headless Chrome; Claude retried with a spoofed browser user agent to get past it.
 - Rule: if a site blocks automated access, stop and ask the user to capture it themselves.
+
+## Vite can cache a half-written file
+- **What happened:** a `cat > file <<EOF` rewrite was picked up by Vite's watcher while the file was still empty. Vite served an empty module ("does not provide an export named YourTickets") and kept serving it after reloads.
+- **Rule:** while the dev server runs, if a page goes blank after a shell rewrite, `touch` the file and reload before assuming the code is wrong.
