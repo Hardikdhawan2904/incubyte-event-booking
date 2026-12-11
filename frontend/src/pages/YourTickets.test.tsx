@@ -134,4 +134,20 @@ describe('Your tickets', () => {
 
     expect(await screen.findByText('Prateek Kuhad: Silhouettes Tour')).toBeInTheDocument()
   })
+
+  it('lists upcoming events soonest first, then past ones most recent first', async () => {
+    const at = (id: number, name: string, starts_at: string) =>
+      booking({ id, event: { ...booking().event, id, name, starts_at } })
+    api(() => [200, [
+      at(1, 'Booked first, on in March', '2099-03-01T14:00:00Z'),
+      at(2, 'Long gone', '2020-01-01T14:00:00Z'),
+      at(3, 'On in January', '2099-01-01T14:00:00Z'),
+      at(4, 'Just finished', '2026-01-01T14:00:00Z'),
+    ]])
+    renderApp('/tickets')
+
+    await screen.findByText('On in January')
+    const names = screen.getAllByRole('listitem').map((li) => li.querySelector('p:nth-of-type(2)')?.textContent)
+    expect(names).toEqual(['On in January', 'Booked first, on in March', 'Just finished', 'Long gone'])
+  })
 })

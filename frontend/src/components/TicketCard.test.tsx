@@ -22,14 +22,15 @@ function renderCard(overrides: Partial<Event> = {}, onBook = vi.fn()) {
 }
 
 describe('TicketCard', () => {
-  it('shows the name, venue, IST date, price and code', () => {
+  it('shows the name, venue, IST date and the single ticket price, but not the internal code', () => {
     renderCard()
 
     expect(screen.getByRole('heading', { name: 'PyCon India 2026' })).toBeInTheDocument()
     expect(screen.getByText('NIMHANS Convention Centre, Bengaluru')).toBeInTheDocument()
     expect(screen.getByText('Fri, 18 Jan, 9:30 AM')).toBeInTheDocument()
-    expect(screen.getByText('From ₹1,800')).toBeInTheDocument()
-    expect(screen.getByText('PYCON-IN-26')).toBeInTheDocument()
+    expect(screen.getByText('₹1,800')).toBeInTheDocument()
+    expect(screen.queryByText(/From/)).not.toBeInTheDocument()
+    expect(screen.queryByText('PYCON-IN-26')).not.toBeInTheDocument()
     expect(screen.getByText('120 seats left')).toBeInTheDocument()
   })
 
