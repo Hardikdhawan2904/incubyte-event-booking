@@ -29,6 +29,11 @@ class RegisterRequest(BaseModel):
         return email.lower()
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: StrongPassword
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str

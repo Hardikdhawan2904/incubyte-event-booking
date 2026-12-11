@@ -17,6 +17,7 @@ app.include_router(bookings_router)
 ERROR_STATUS = {
     auth.EmailAlreadyRegistered: status.HTTP_409_CONFLICT,
     auth.InvalidCredentials: status.HTTP_401_UNAUTHORIZED,
+    auth.WrongCurrentPassword: status.HTTP_400_BAD_REQUEST,
     events.EventNotFound: status.HTTP_404_NOT_FOUND,
     events.DuplicateEventCode: status.HTTP_409_CONFLICT,
     events.EventHasBookings: status.HTTP_409_CONFLICT,
