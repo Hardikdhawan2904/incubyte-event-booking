@@ -156,3 +156,51 @@ def test_me_rejects_token_for_deleted_user(client, db):
     db.commit()
 
     assert client.get("/api/auth/me", headers=bearer(token)).status_code == 401
+
+
+def change_password(client, headers, current="s3cret-pass", new="n3w-pass!"):
+    return client.post(
+        "/api/auth/change-password",
+        json={"current_password": current, "new_password": new},
+        headers=headers,
+    )
+
+
+def auth_headers(client):
+    register(client)
+    return {"Authorization": f"Bearer {login(client).json()['access_token']}"}
+
+
+def test_change_password_replaces_the_old_password(client):
+    headers = auth_headers(client)
+
+    response = change_password(client, headers)
+
+    assert response.status_code == 204
+    assert login(client, password="n3w-pass!").status_code == 200
+    assert login(client, password="s3cret-pass").status_code == 401
+
+
+def test_change_password_rejects_wrong_current_password_without_401(client):
+    # 400, not 401: the token is fine, and the frontend reads 401 as "session ended".
+    headers = auth_headers(client)
+
+    response = change_password(client, headers, current="wrong-pass1!")
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Current password is incorrect"
+    assert login(client).status_code == 200
+
+
+def test_change_password_applies_the_same_strength_rules(client):
+    headers = auth_headers(client)
+
+    response = change_password(client, headers, new="password1")
+
+    assert response.status_code == 422
+
+
+def test_change_password_requires_login(client):
+    response = change_password(client, headers={})
+
+    assert response.status_code == 401
