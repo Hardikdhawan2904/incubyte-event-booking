@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 import jwt
+import pytest
 from sqlalchemy import delete, select
 
 from app.auth.models import User
@@ -59,15 +60,26 @@ def test_register_treats_email_case_insensitively(client):
 
 
 def test_register_rejects_password_longer_than_bcrypt_limit(client):
-    response = register(client, password="x" * 73)
+    response = register(client, password="Aa1!" + "x" * 69)  # strong, but 73 bytes
 
     assert response.status_code == 422
 
 
 def test_register_measures_password_limit_in_bytes_not_characters(client):
-    response = register(client, password="é" * 40)  # 40 characters, 80 bytes in UTF-8
+    response = register(client, password="Aa1!" + "é" * 36)  # 40 characters, 76 bytes in UTF-8
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("password", "missing"),
+    [("12345678!", "a letter"), ("password!", "a number"), ("password1", "a special character")],
+)
+def test_register_rejects_password_missing_a_character_class(client, password, missing):
+    response = register(client, password=password)
+
+    assert response.status_code == 422
+    assert f"Password must contain {missing}" in response.json()["detail"][0]["msg"]
 
 
 def login(client, email="asha@example.com", password="s3cret-pass"):
