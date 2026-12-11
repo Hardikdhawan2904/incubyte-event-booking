@@ -3,6 +3,8 @@ from sqlalchemy import select
 
 from app.bookings.models import Booking
 from app.events.models import Event
+from app.core.security import create_access_token
+from tests.conftest import make_user
 
 EVENT = {
     "code": "COLDPLAY-MUM",
@@ -153,8 +155,20 @@ def test_cannot_delete_event_with_confirmed_bookings(client, db, admin_headers, 
     response = client.delete(f"/api/events/{event.id}", headers=admin_headers)
 
     assert response.status_code == 409
-    assert response.json()["detail"] == "Event has confirmed bookings; they must be cancelled first"
+    assert response.json()["detail"] == "Can't delete: 1 person holds tickets for this event."
     assert db.get(Event, event.id) is not None
+
+
+def test_blocked_delete_counts_people_not_bookings(client, db, admin_headers, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=10)
+    other = make_user(db, "ravi@example.com", is_admin=False)
+    other_headers = {"Authorization": f"Bearer {create_access_token(other.id)}"}
+    for headers in (user_headers, user_headers, other_headers):  # 3 bookings, 2 people
+        client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=headers)
+
+    response = client.delete(f"/api/events/{event.id}", headers=admin_headers)
+
+    assert response.json()["detail"] == "Can't delete: 2 people hold tickets for this event."
 
 
 def test_can_delete_event_whose_bookings_are_all_cancelled(client, db, admin_headers, user_headers, frozen_now, make_event):
