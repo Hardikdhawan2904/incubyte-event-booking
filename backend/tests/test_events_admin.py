@@ -111,6 +111,15 @@ def test_update_unknown_event_returns_404(client, admin_headers):
     assert update_event(client, admin_headers, 999).status_code == 404
 
 
+def test_update_rejects_seats_available(client, admin_headers, db):
+    event_id = create_event(client, admin_headers).json()["id"]
+
+    response = update_event(client, admin_headers, event_id, seats_available=5)
+
+    assert response.status_code == 422
+    assert db.get(Event, event_id).seats_available == 100
+
+
 def test_non_admin_cannot_update_event(client, admin_headers, user_headers):
     event_id = create_event(client, admin_headers).json()["id"]
 

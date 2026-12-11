@@ -54,6 +54,17 @@ def test_booking_more_tickets_than_available_is_rejected(client, db, user_header
     assert event.seats_available == 3
 
 
+def test_booking_sold_out_event_says_sold_out(client, db, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=0)
+
+    response = book(client, user_headers, event.id, 1)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Sold out."
+    db.refresh(event)
+    assert event.seats_available == 0
+
+
 def test_booking_all_remaining_seats_is_allowed(client, db, user_headers, frozen_now, make_event):
     event = make_event(seats_available=3)
 
