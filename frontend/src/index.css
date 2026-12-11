@@ -19,3 +19,14 @@
 body {
   @apply bg-paper text-ink font-sans antialiased;
 }
+
+@keyframes tear {
+  from {
+    transform: translateY(16px) rotate(-3deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
