@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatEventDate, formatRupees, totalPrice } from './format'
+import { formatEventDate, formatRupees, fromIstInput, toIstInput, totalPrice } from './format'
 
 describe('formatRupees', () => {
   it('drops paise when the amount is whole', () => {
@@ -30,5 +30,16 @@ describe('formatEventDate', () => {
 
   it('crosses midnight correctly when converting from UTC', () => {
     expect(formatEventDate('2030-01-18T20:00:00Z')).toBe('Sat, 19 Jan, 1:30 AM')
+  })
+})
+
+describe('IST form fields', () => {
+  it('turns a UTC time into the IST value a datetime-local input shows', () => {
+    expect(toIstInput('2027-01-18T14:00:00Z')).toBe('2027-01-18T19:30')
+    expect(toIstInput('2027-01-18T20:00:00Z')).toBe('2027-01-19T01:30') // crosses midnight in IST
+  })
+
+  it('reads a datetime-local value as IST', () => {
+    expect(fromIstInput('2027-01-18T19:30')).toBe('2027-01-18T19:30:00+05:30')
   })
 })
