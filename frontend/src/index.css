@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f4efe6;
+  --color-ink: #1a1a1a;
+  --color-signal: #e63b2e;
+
+  --color-concert: #e63b2e;
+  --color-conference: #2d5bff;
+  --color-sports: #1f8a4c;
+  --color-theatre: #8a3ffc;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, sans-serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  @apply bg-paper text-ink font-sans antialiased;
+}
