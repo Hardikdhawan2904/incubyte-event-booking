@@ -16,7 +16,10 @@ class EventAlreadyStarted(Exception):
 
 class NotEnoughSeats(Exception):
     def __init__(self, available: int):
-        super().__init__(f"Only {available} seat{'' if available == 1 else 's'} available")
+        if available == 0:
+            super().__init__("Sold out.")
+        else:
+            super().__init__(f"Only {available} seat{'' if available == 1 else 's'} available")
 
 
 class BookingNotFound(Exception):
