@@ -34,14 +34,18 @@ export function TicketCard({ event, now, onBook }: Props) {
           <span className="absolute -top-3 -right-3 size-6 rounded-full border border-ink bg-paper sm:top-auto sm:right-auto sm:-bottom-3 sm:-left-3" />
         </div>
 
-        <div className="flex shrink-0 flex-col gap-2 p-4 sm:w-44 sm:p-6">
+        <div className="relative flex shrink-0 flex-col gap-2 p-4 sm:w-44 sm:p-6">
           <p className="font-mono font-semibold">From {formatRupees(event.price)}</p>
-          <p className="font-mono text-[13px] tracking-wider uppercase">
-            {state === 'few-left' && <span className="mr-2 text-signal">Few left</span>}
-            <span className={state === 'few-left' ? 'text-signal' : 'text-ink/60'}>
+          {state === 'few-left' && (
+            <p className="self-start rounded-sm bg-signal px-1 font-mono text-[13px] tracking-wider text-paper uppercase">
+              Few left
+            </p>
+          )}
+          {state !== 'sold-out' && (
+            <p className={`font-mono text-[13px] tracking-wider uppercase ${state === 'few-left' ? 'text-signal' : 'text-ink/60'}`}>
               {event.seats_available} {event.seats_available === 1 ? 'seat' : 'seats'} left
-            </span>
-          </p>
+            </p>
+          )}
           <p className="font-mono text-[13px] tracking-wider text-ink/60">{event.code}</p>
           <button
             type="button"
@@ -51,16 +55,17 @@ export function TicketCard({ event, now, onBook }: Props) {
           >
             {bookLabel[state]}
           </button>
+          {state === 'sold-out' && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 rounded-sm border-4 border-signal px-2 font-display text-2xl font-extrabold tracking-widest whitespace-nowrap text-signal/85"
+            >
+              SOLD OUT
+            </span>
+          )}
         </div>
       </div>
 
-      {state === 'sold-out' && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden>
-          <span className="-rotate-12 rounded-sm border-4 border-signal px-4 py-1 font-display text-[28px] font-extrabold tracking-widest text-signal/85">
-            SOLD OUT
-          </span>
-        </div>
-      )}
     </article>
   )
 }

@@ -178,15 +178,15 @@ type Chip = { value: string; label: string }
 
 function ChipRow({ label, chips, current, onPick }: { label: string; chips: readonly Chip[]; current: string; onPick: (value: string) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
-      <span className="w-20 font-mono text-[13px] tracking-widest text-ink/60 uppercase">{label}</span>
+    <div role="group" aria-label={label} className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <span className="w-20 shrink-0 font-mono text-[13px] tracking-widest text-ink/60 uppercase">{label}</span>
       {chips.map((chip) => (
         <button
           key={chip.value}
           type="button"
           aria-pressed={current === chip.value}
           onClick={() => onPick(chip.value)}
-          className="rounded-full border border-ink px-4 py-1 text-[13px] hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal aria-pressed:bg-ink aria-pressed:text-paper"
+          className="shrink-0 rounded-full border border-ink px-4 py-1 text-[13px] hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal aria-pressed:bg-ink aria-pressed:text-paper"
         >
           {chip.label}
         </button>
