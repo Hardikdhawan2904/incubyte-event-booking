@@ -143,9 +143,13 @@ function SearchFields({ params, setParam }: { params: URLSearchParams; setParam:
   const urlName = params.get('q') ?? ''
   const urlVenue = params.get('venue') ?? ''
 
-  // Back/forward changes the URL under us: show what the URL says.
-  useEffect(() => setName(urlName), [urlName])
-  useEffect(() => setVenue(urlVenue), [urlVenue])
+  // Back/forward changes the URL under us: show what the URL says (adjusted during render, not in an effect).
+  const [seen, setSeen] = useState({ urlName, urlVenue })
+  if (seen.urlName !== urlName || seen.urlVenue !== urlVenue) {
+    setSeen({ urlName, urlVenue })
+    setName(urlName)
+    setVenue(urlVenue)
+  }
 
   // Typing updates the URL after a pause; replace, so Back skips individual keystrokes.
   useEffect(() => {
