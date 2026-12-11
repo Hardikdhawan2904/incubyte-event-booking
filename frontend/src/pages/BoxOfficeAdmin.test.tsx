@@ -160,14 +160,52 @@ describe('Box office', () => {
 
   it('explains why an event with bookings cannot be deleted', async () => {
     api([pycon], {
-      'DELETE /api/events/7': () => [409, { detail: 'Event has confirmed bookings; they must be cancelled first' }],
+      'DELETE /api/events/7': () => [409, { detail: "Can't delete: 2 people hold tickets for this event." }],
     })
     renderApp('/admin')
 
     await userEvent.click(within(await row('PyCon India 2026')).getByRole('button', { name: 'Delete' }))
     await userEvent.click(screen.getByRole('button', { name: 'Yes, delete' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Event has confirmed bookings')
+    expect(await screen.findByRole('alert')).toHaveTextContent("Can't delete: 2 people hold tickets for this event.")
+  })
+
+  it('opens Edit under its own row and puts focus in the form', async () => {
+    api([pycon])
+    renderApp('/admin')
+
+    const ticket = await row('PyCon India 2026')
+    await userEvent.click(within(ticket).getByRole('button', { name: 'Edit' }))
+
+    const form = screen.getByRole('form', { name: 'Edit PyCon India 2026' })
+    expect(form.closest('tr')?.previousElementSibling).toBe(ticket)
+    expect(within(form).getByLabelText('Code')).toHaveFocus()
+  })
+
+  it('puts focus in the New event form', async () => {
+    api([pycon])
+    renderApp('/admin')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'New event' }))
+
+    expect(within(screen.getByRole('form', { name: 'New event' })).getByLabelText('Code')).toHaveFocus()
+  })
+
+  it('links every form label to its field explicitly', async () => {
+    api([pycon])
+    renderApp('/admin')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'New event' }))
+
+    const labels = within(screen.getByRole('form', { name: 'New event' })).getAllByText(
+      /^(Code|Category|Name|Venue|Starts \(IST\)|Price \(₹\)|Seats)$/,
+    )
+    expect(labels).toHaveLength(7)
+    for (const label of labels) {
+      const forId = label.closest('label')?.htmlFor
+      expect(forId).toBeTruthy()
+      expect(document.getElementById(forId!)).toBeInstanceOf(HTMLElement)
+    }
   })
 
   it('sends non-admins back to What’s on', async () => {
