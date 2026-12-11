@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { tokenStore } from './api'
@@ -66,14 +66,98 @@ describe('auth flow', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
   })
 
-  it('logs out and forgets the token', async () => {
+  it('logs out from the account menu and forgets the token', async () => {
     loggedInApi()
     tokenStore.set('token-123')
     renderApp('/')
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Log out' }))
+    await userEvent.click(await screen.findByRole('button', { name: /account menu/i }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Log out' }))
 
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     expect(tokenStore.get()).toBeNull()
+  })
+
+  it('shows who is logged in and links to account settings from the menu', async () => {
+    loggedInApi()
+    tokenStore.set('token-123')
+    const router = renderApp('/')
+
+    await userEvent.click(await screen.findByRole('button', { name: /account menu/i }))
+
+    expect(screen.getByRole('menu')).toHaveTextContent('asha@example.com')
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Account settings' }))
+    expect(router.state.location.pathname).toBe('/account')
+  })
+})
+
+describe('registering', () => {
+  function registerApi() {
+    return fakeApi({
+      'POST /api/auth/register': () => [201, asha],
+      'POST /api/auth/login': () => [200, { access_token: 'token-123', token_type: 'bearer' }],
+      'GET /api/auth/me': () => [200, asha],
+      'GET /api/events': () => [200, []],
+    })
+  }
+
+  async function fillIn(password: string, confirm: string) {
+    await userEvent.type(screen.getByLabelText('Email'), 'asha@example.com')
+    await userEvent.type(screen.getByLabelText('Password'), password)
+    await userEvent.type(screen.getByLabelText('Confirm password'), confirm)
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
+  }
+
+  it('creates the account when the password is strong and confirmed', async () => {
+    const fetchMock = registerApi()
+    const router = renderApp('/register')
+
+    await fillIn('s3cret-pass', 's3cret-pass')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/register', expect.objectContaining({ method: 'POST' }))
+  })
+
+  it('does not send a weak password and says what is missing', async () => {
+    const fetchMock = registerApi()
+    renderApp('/register')
+
+    await fillIn('password', 'password')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Password needs: a number, a special character.')
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/auth/register', expect.anything())
+  })
+
+  it('does not send when the two passwords differ', async () => {
+    const fetchMock = registerApi()
+    renderApp('/register')
+
+    await fillIn('s3cret-pass', 's3cret-pas')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("Passwords don't match.")
+    expect(fetchMock).not.toHaveBeenCalledWith('/api/auth/register', expect.anything())
+  })
+
+  it('ticks off each rule as it is met', async () => {
+    registerApi()
+    renderApp('/register')
+
+    await userEvent.type(screen.getByLabelText('Password'), 'abc1')
+
+    const rules = screen.getByRole('list', { name: 'Password rules' })
+    expect(within(rules).getByText('A number').closest('li')).toHaveAttribute('data-met', 'true')
+    expect(within(rules).getByText('A special character').closest('li')).toHaveAttribute('data-met', 'false')
+  })
+
+  it('shows and hides the password with the eye button', async () => {
+    registerApi()
+    renderApp('/register')
+    const input = screen.getByLabelText('Password')
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Show password' })[0])
+    expect(input).toHaveAttribute('type', 'text')
+
+    await userEvent.click(screen.getAllByRole('button', { name: 'Hide password' })[0])
+    expect(input).toHaveAttribute('type', 'password')
   })
 })
