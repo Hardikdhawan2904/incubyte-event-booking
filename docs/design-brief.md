@@ -29,7 +29,7 @@ An old-school box office meets a gig poster. Events look like printed tickets.
 - Stub: price, seats left, event code, the Book button
 - 1px ink borders, sharp corners (`rounded-sm` at most), no drop shadows
 - Exception: buttons are solid black pills (Hardik's Dice pick). Tickets stay sharp; buttons are pills
-- Listing price reads "From ₹2,499"; labels like SOLD OUT / FEW LEFT are small letter-spaced uppercase (District)
+- Listing price reads "₹2,499" (one price per event, so no "From"; Hardik's design review); labels like SOLD OUT / FEW LEFT are small letter-spaced uppercase (District)
 
 ## Layout
 - No hero. Top bar: wordmark ("BOXOFFICE"), search, filters as a horizontal strip

@@ -44,13 +44,13 @@ export function BookModal({ event, onConfirm, onClose }: Props) {
     'size-10 rounded-full border border-ink font-mono text-xl leading-none hover:bg-ink hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink'
 
   return (
-    <div className="fixed inset-0 z-20 flex items-end justify-center bg-ink/50 p-4 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-20 flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="book-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-sm border border-ink bg-stock p-6"
+        className="w-full rounded-t-xl border border-ink bg-stock p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] animate-[sheet_200ms_ease-out] motion-reduce:animate-none sm:max-w-md sm:rounded-sm sm:pb-6 sm:animate-none"
       >
         <p className="font-mono text-[13px] tracking-widest text-ink/60 uppercase">
           {formatEventDate(event.starts_at)}

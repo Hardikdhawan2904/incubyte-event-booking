@@ -42,7 +42,7 @@ export function TicketCard({ event, now, onBook }: Props) {
             </p>
           )}
           {state !== 'sold-out' && (
-            <p className={`font-mono text-[13px] tracking-wider uppercase ${state === 'few-left' ? 'text-signal' : 'text-ink/60'}`}>
+            <p className={`font-mono text-[13px] tracking-wider uppercase ${state === 'few-left' ? 'text-signal' : 'text-ink/80'}`}>
               {event.seats_available} {event.seats_available === 1 ? 'seat' : 'seats'} left
             </p>
           )}

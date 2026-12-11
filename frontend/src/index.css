@@ -30,3 +30,10 @@ body {
     opacity: 1;
   }
 }
+
+/* The book modal slides up as a bottom sheet on phones. */
+@keyframes sheet {
+  from {
+    transform: translateY(100%);
+  }
+}

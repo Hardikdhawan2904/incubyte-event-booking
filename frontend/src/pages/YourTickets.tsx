@@ -18,6 +18,7 @@ function soonestFirst(bookings: MyBooking[], now: number): MyBooking[] {
 
 export function YourTickets() {
   const bookings = useQuery({ queryKey: ['bookings'], queryFn: () => api<MyBooking[]>('/api/bookings/me') })
+  const [now] = useState(() => Date.now())
 
   return (
     <div className="flex flex-col gap-6">
@@ -54,7 +55,7 @@ export function YourTickets() {
 
       {bookings.isSuccess && bookings.data.length > 0 && (
         <ul className="flex flex-col gap-4">
-          {soonestFirst(bookings.data, Date.now()).map((b) => (
+          {soonestFirst(bookings.data, now).map((b) => (
             <TicketStub key={b.id} booking={b} />
           ))}
         </ul>
@@ -108,7 +109,7 @@ function TicketStub({ booking }: { booking: MyBooking }) {
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="self-start font-mono text-[13px] tracking-widest uppercase underline underline-offset-4 hover:text-signal focus-visible:outline-2 focus-visible:outline-signal"
+            className="inline-flex min-h-11 items-center self-start font-mono text-[13px] tracking-widest uppercase underline underline-offset-4 hover:text-signal focus-visible:outline-2 focus-visible:outline-signal"
           >
             Cancel tickets
           </button>

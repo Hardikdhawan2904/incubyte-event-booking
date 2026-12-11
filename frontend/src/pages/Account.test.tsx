@@ -34,7 +34,7 @@ describe('Account settings', () => {
 
     expect(await screen.findByRole('heading', { name: 'Account' })).toBeInTheDocument()
     expect(await screen.findByText('ravi@example.com')).toBeInTheDocument()
-    expect(screen.getByText('Admin')).toBeInTheDocument()
+    expect(screen.getByText('Admin', { selector: 'dd' })).toBeInTheDocument()
   })
 
   it('changes the password and says so', async () => {
