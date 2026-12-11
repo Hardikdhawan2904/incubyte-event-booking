@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { Account } from './pages/Account'
 import { AuthPage } from './pages/AuthPage'
 import { BoxOfficeAdmin } from './pages/BoxOfficeAdmin'
 import { RequireAdmin, RequireLogin } from './pages/guards'
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
         children: [
           { path: '/', element: <WhatsOn /> },
           { path: '/tickets', element: <YourTickets /> },
+          { path: '/account', element: <Account /> },
           { element: <RequireAdmin />, children: [{ path: '/admin', element: <BoxOfficeAdmin /> }] },
         ],
       },

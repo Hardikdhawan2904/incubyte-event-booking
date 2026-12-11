@@ -45,7 +45,7 @@ describe('Account settings', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Password changed.')
     const call = fetchMock.mock.calls.find(([url]) => url === '/api/auth/change-password')
-    expect(JSON.parse(call![1].body as string)).toEqual({ current_password: 's3cret-pass', new_password: 'n3w-pass!' })
+    expect(JSON.parse(call?.[1]?.body as string)).toEqual({ current_password: 's3cret-pass', new_password: 'n3w-pass!' })
     expect(screen.getByLabelText('Current password')).toHaveValue('')
   })
 

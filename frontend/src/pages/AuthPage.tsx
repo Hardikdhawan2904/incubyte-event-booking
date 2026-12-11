@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useAuth } from '../auth'
+import { PasswordField, fieldClass } from '../components/PasswordField'
+import { passwordProblem } from '../passwordRules'
 import { safeNext } from '../safeNext'
 
 type Props = { mode: 'login' | 'register' }
@@ -12,6 +14,7 @@ export function AuthPage({ mode }: Props) {
   const next = safeNext(params.get('next'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
 
@@ -21,6 +24,8 @@ export function AuthPage({ mode }: Props) {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    const problem = isLogin ? null : passwordProblem(password, confirm)
+    if (problem) return setError(problem)
     setSending(true)
     setError(null)
     try {
@@ -31,9 +36,6 @@ export function AuthPage({ mode }: Props) {
       setSending(false)
     }
   }
-
-  const field =
-    'w-full rounded-sm border border-ink bg-stock px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal'
 
   return (
     <div className="mx-auto max-w-sm">
@@ -47,21 +49,16 @@ export function AuthPage({ mode }: Props) {
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
         <label className="flex flex-col gap-1">
           <span className="font-mono text-[13px] tracking-widest uppercase">Email</span>
-          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={field} />
+          <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} />
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="font-mono text-[13px] tracking-widest uppercase">Password</span>
-          <input
-            type="password"
-            required
-            minLength={isLogin ? undefined : 8}
-            autoComplete={isLogin ? 'current-password' : 'new-password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={field}
-          />
-          {!isLogin && <span className="text-[13px] text-ink/60">At least 8 characters.</span>}
-        </label>
+        <PasswordField
+          label="Password"
+          value={password}
+          onChange={setPassword}
+          autoComplete={isLogin ? 'current-password' : 'new-password'}
+          showRules={!isLogin}
+        />
+        {!isLogin && <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} autoComplete="new-password" />}
 
         {error && (
           <p role="alert" className="font-mono text-[13px] text-signal">

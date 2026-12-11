@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
+import { AccountMenu } from '../components/AccountMenu'
 import { useAuth } from '../auth'
 
 const link = ({ isActive }: { isActive: boolean }) =>
@@ -7,7 +8,7 @@ const link = ({ isActive }: { isActive: boolean }) =>
   }`
 
 export function Layout() {
-  const { token, user, logOut } = useAuth()
+  const { token, user } = useAuth()
 
   return (
     <div className="min-h-screen">
@@ -29,9 +30,7 @@ export function Layout() {
                   Box office
                 </NavLink>
               )}
-              <button type="button" onClick={logOut} className={link({ isActive: false })}>
-                Log out
-              </button>
+              <AccountMenu />
             </nav>
           )}
         </div>
