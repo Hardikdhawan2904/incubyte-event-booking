@@ -29,15 +29,16 @@ export type MyBooking = Booking & {
 export type User = { id: number; email: string; is_admin: boolean }
 
 export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
+  readonly status: number
+
+  constructor(status: number, message: string) {
     super(message)
+    this.status = status
   }
 }
 
 const TOKEN_KEY = 'boxoffice.token'
+export const SESSION_ENDED = 'boxoffice:session-ended'
 
 export const tokenStore = {
   get: () => localStorage.getItem(TOKEN_KEY),
@@ -59,7 +60,10 @@ export async function api<T = unknown>(path: string, { method = 'GET', body }: O
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
-  if (response.status === 401) tokenStore.clear()
+  if (response.status === 401 && token) {
+    tokenStore.clear()
+    window.dispatchEvent(new Event(SESSION_ENDED)) // lets the app drop the user and show login
+  }
   if (!response.ok) throw new ApiError(response.status, await errorMessage(response))
   if (response.status === 204) return undefined as T
   return response.json()

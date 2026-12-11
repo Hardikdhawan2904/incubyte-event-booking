@@ -1,13 +1,7 @@
-import type { Category, Event } from '../api'
+import type { Event } from '../api'
+import { categoryStrip } from '../categories'
 import { formatEventDate, formatRupees } from '../format'
 import { ticketState } from '../ticketState'
-
-export const categoryStrip: Record<Category, string> = {
-  concert: 'bg-concert',
-  conference: 'bg-conference',
-  sports: 'bg-sports',
-  theatre: 'bg-theatre',
-}
 
 const bookLabel = { available: 'Book', 'few-left': 'Book', 'sold-out': 'Sold out', started: 'Started' }
 

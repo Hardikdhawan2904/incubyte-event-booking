@@ -10,6 +10,15 @@ function respond(status: number, body?: unknown) {
   )
 }
 
+function rejection(promise: Promise<unknown>): Promise<ApiError> {
+  return promise.then(
+    () => {
+      throw new Error('expected the request to fail')
+    },
+    (e: ApiError) => e,
+  )
+}
+
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
 
@@ -42,7 +51,7 @@ describe('api', () => {
   it('throws the API detail message with its status', async () => {
     vi.stubGlobal('fetch', respond(409, { detail: 'Sold out.' }))
 
-    const error = await api('/api/events/1/book', { method: 'POST' }).catch((e) => e)
+    const error = await rejection(api('/api/events/1/book', { method: 'POST' }))
 
     expect(error).toBeInstanceOf(ApiError)
     expect(error.status).toBe(409)
@@ -57,7 +66,7 @@ describe('api', () => {
       }),
     )
 
-    const error = await api('/api/auth/register', { method: 'POST' }).catch((e) => e)
+    const error = await rejection(api('/api/auth/register', { method: 'POST' }))
 
     expect(error.message).toBe('Password must be at most 72 bytes')
   })
