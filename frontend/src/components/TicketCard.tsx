@@ -35,7 +35,7 @@ export function TicketCard({ event, now, onBook }: Props) {
         </div>
 
         <div className="relative flex shrink-0 flex-col gap-2 p-4 sm:w-44 sm:p-6">
-          <p className="font-mono font-semibold">From {formatRupees(event.price)}</p>
+          <p className="font-mono font-semibold">{formatRupees(event.price)}</p>
           {state === 'few-left' && (
             <p className="self-start rounded-sm bg-signal px-1 font-mono text-[13px] tracking-wider text-paper uppercase">
               Few left
@@ -46,7 +46,6 @@ export function TicketCard({ event, now, onBook }: Props) {
               {event.seats_available} {event.seats_available === 1 ? 'seat' : 'seats'} left
             </p>
           )}
-          <p className="font-mono text-[13px] tracking-wider text-ink/60">{event.code}</p>
           <button
             type="button"
             disabled={!bookable}

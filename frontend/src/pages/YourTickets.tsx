@@ -8,6 +8,14 @@ import { formatEventDate, formatRupees } from '../format'
 const pill =
   'rounded-full px-5 py-2 text-[13px] font-semibold tracking-wider uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal disabled:opacity-60'
 
+/** Upcoming events soonest first, then past ones most recent first. */
+function soonestFirst(bookings: MyBooking[], now: number): MyBooking[] {
+  const start = (b: MyBooking) => Date.parse(b.event.starts_at)
+  const upcoming = bookings.filter((b) => start(b) > now).sort((a, b) => start(a) - start(b))
+  const past = bookings.filter((b) => start(b) <= now).sort((a, b) => start(b) - start(a))
+  return [...upcoming, ...past]
+}
+
 export function YourTickets() {
   const bookings = useQuery({ queryKey: ['bookings'], queryFn: () => api<MyBooking[]>('/api/bookings/me') })
 
@@ -46,7 +54,7 @@ export function YourTickets() {
 
       {bookings.isSuccess && bookings.data.length > 0 && (
         <ul className="flex flex-col gap-4">
-          {bookings.data.map((b) => (
+          {soonestFirst(bookings.data, Date.now()).map((b) => (
             <TicketStub key={b.id} booking={b} />
           ))}
         </ul>
