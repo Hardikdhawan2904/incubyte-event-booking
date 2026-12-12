@@ -49,6 +49,11 @@ class AlreadyCheckedIn(Exception):
         super().__init__(f"Already checked in at {local.hour % 12 or 12}:{local:%M %p} IST, {local.day} {local:%b %Y}")
 
 
+class TicketAlreadyUsed(Exception):
+    def __init__(self):
+        super().__init__("This ticket has already been used")
+
+
 class TicketCancelled(Exception):
     def __init__(self):
         super().__init__("This ticket was cancelled")
@@ -86,14 +91,16 @@ def cancel(db: Session, user: User, booking_id: int, now: datetime) -> Booking:
     if booking.event.starts_at <= now:
         raise EventAlreadyStarted
     # Conditional UPDATE: if two cancels race, only one matches the confirmed row,
-    # so seats are returned exactly once.
+    # so seats are returned exactly once; a ticket checked in meanwhile doesn't match either.
     cancelled = db.execute(
         update(Booking)
-        .where(Booking.id == booking_id, Booking.status == BookingStatus.confirmed)
+        .where(Booking.id == booking_id, Booking.status == BookingStatus.confirmed, Booking.checked_in_at.is_(None))
         .values(status=BookingStatus.cancelled)
     )
     if cancelled.rowcount == 0:
-        db.rollback()
+        db.rollback()  # also expires booking, so the checks below see the current row
+        if booking.checked_in_at is not None:
+            raise TicketAlreadyUsed
         raise BookingAlreadyCancelled
     db.execute(
         update(Event)

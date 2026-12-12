@@ -29,6 +29,7 @@ ERROR_STATUS = {
     bookings.TicketNotFound: status.HTTP_404_NOT_FOUND,
     bookings.AlreadyCheckedIn: status.HTTP_409_CONFLICT,
     bookings.TicketCancelled: status.HTTP_409_CONFLICT,
+    bookings.TicketAlreadyUsed: status.HTTP_409_CONFLICT,
 }
 
 
