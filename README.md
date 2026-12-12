@@ -110,10 +110,15 @@ screenshot reviews.
 - The raw chat logs are in [`prompts/`](prompts/).
 - One session also contained unrelated personal job-search conversation; only its Incubyte turns are included, unedited.
 
-**Reflection:**
+**Reflection**
 
-> _TODO(Hardik): write this in your own words: what worked, what you had to
-> correct, and what you'd do differently._
+I used Claude Code for most of the typing in this project: tests, implementation, the frontend code, and browser reviews at phone and desktop widths. My role was to make the decisions and check that the result was honest and correct. On the backend I chose the stack (FastAPI, PostgreSQL), the auth design, blocking deletes with 409 instead of cascading, Decimal prices, and rejecting seats_available on PUT with a 422. On the frontend I set the design direction: I studied Dice, Luma and District and picked what to take from each (black pill buttons, condensed uppercase headlines, Luma-style ticket rows, Indian price and date formats). I then used the app myself on laptop and phone, asked for changes where something felt off, and checked the fixes, alongside the browser reviews I had Claude run.
+
+The most useful lesson was that AI output needs supervising, not just accepting. Early on, Claude's commit messages said I had "reviewed" or "chosen" things I hadn't, so I had it rewrite the history so that every credit line is true. Strict red-green TDD made that supervision practical: every behaviour has a test that was seen failing first, so I could trust what was built without reading every line as it was written.
+
+Testing in a real browser caught things the unit tests didn't: an admin table that overflowed to 559px on phones, an edit form opening off-screen, and a stale server process serving old code. Next time I would run the manual tests myself earlier, instead of after the features were built.
+
+I drafted this reflection with Claude's help, from my own notes on the project, and edited it.
 
 ## Live demo
 
