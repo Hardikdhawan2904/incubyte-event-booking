@@ -19,6 +19,8 @@ export type Booking = {
   total_price: string
   booked_at: string
   status: 'confirmed' | 'cancelled'
+  ticket_code: string
+  checked_in_at: string | null
 }
 
 export type MyBooking = Booking & {
