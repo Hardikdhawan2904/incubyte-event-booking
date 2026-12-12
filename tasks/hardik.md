@@ -23,6 +23,6 @@ These are real things for Hardik to do while the kata is built. Each one he fini
 ## Wrap-up
 - [ ] Write the README "My AI Usage" reflection yourself. 3–5 honest sentences: what AI sped up, where you had to correct it, what you'd do differently.
 - [ ] Take the screenshots.
-- [ ] Redact the chat logs before they go into `prompts/`: CGPA, EY date and job-search details only.
+- [ ] Redact the chat logs before they go into `prompts/`: CGPA, another company's test date and job-search details only.
 - [ ] Read through `git log` once and make sure you can explain every commit.
 - [ ] Submit the Google Form yourself.

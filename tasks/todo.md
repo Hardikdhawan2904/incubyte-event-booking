@@ -56,7 +56,7 @@ Every behaviour gets its own commits: `test: ... (red)`, then `feat: ... (green)
 - [ ] Save pytest + coverage output to docs/test-report.txt (at the end, with final numbers)
 
 ## 9. Submission
-- [ ] Copy raw session logs into prompts/. Redact only: secrets, local paths, and personal details unrelated to the kata (CGPA, EY test date, job-search info that leaked in from CLAUDE.md). Leave everything else untouched.
+- [ ] Copy raw session logs into prompts/. Redact only: secrets, local paths, and personal details unrelated to the kata (CGPA, another company's test date, job-search info that leaked in from CLAUDE.md). Leave everything else untouched.
 - [ ] README describes the project in our own words (ASSESSMENT.md is not published)
 - [ ] Delete the local tag `backup/before-message-rewrite` before bundling or pushing (`git bundle --all` would ship the old, inaccurate commit messages)
 

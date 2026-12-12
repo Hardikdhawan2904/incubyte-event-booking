@@ -17,3 +17,6 @@ ASSESSMENT.md
 docs/references/*.png
 test-results/
 playwright-report/
+
+# Names redacted from the chat logs; kept local so the export script never names them
+prompts/private-terms.json
