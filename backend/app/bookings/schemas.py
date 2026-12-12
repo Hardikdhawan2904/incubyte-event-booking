@@ -23,6 +23,8 @@ class BookingOut(BaseModel):
     total_price: Decimal
     booked_at: UtcDatetime
     status: BookingStatus
+    ticket_code: str
+    checked_in_at: UtcDatetime | None
 
 
 class EventSummary(BaseModel):

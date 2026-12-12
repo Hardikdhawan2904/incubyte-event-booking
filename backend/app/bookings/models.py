@@ -1,8 +1,9 @@
+import secrets
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -29,6 +30,11 @@ class Booking(Base):
         Enum(BookingStatus, native_enum=False, create_constraint=True, length=20),
         default=BookingStatus.confirmed,
     )
+    # Random, unguessable code printed on the ticket (QR). Lookups go through the unique index.
+    ticket_code: Mapped[str] = mapped_column(
+        String(32), unique=True, default=lambda: secrets.token_urlsafe(16)
+    )
+    checked_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     event: Mapped[Event] = relationship()
 
