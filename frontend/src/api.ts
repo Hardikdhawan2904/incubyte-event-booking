@@ -28,6 +28,12 @@ export type MyBooking = Booking & {
   can_cancel: boolean
 }
 
+/** What the door sees when a ticket's code is looked up (admin only). */
+export type CheckInTicket = Pick<Booking, 'ticket_code' | 'tickets' | 'status' | 'checked_in_at'> & {
+  holder_email: string
+  event: MyBooking['event']
+}
+
 export type User = { id: number; email: string; is_admin: boolean }
 
 export class ApiError extends Error {

@@ -109,19 +109,16 @@ function TicketStub({ booking }: { booking: MyBooking }) {
           {state === 'valid' && !booking.can_cancel && <span className="text-ink/60"> · Event started</span>}
         </p>
         {state === 'valid' && (
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col items-start gap-1">
             <QRCodeSVG
               value={checkInUrl(window.location.origin, booking.ticket_code)}
-              size={88}
+              size={96}
               role="img"
               aria-label="QR code to check in this ticket"
-              className="shrink-0 border border-ink bg-paper p-1"
+              className="border border-ink bg-paper p-1"
             />
-            <p className="font-mono text-[12px] leading-snug break-all text-ink/70">
-              Show at the door
-              <br />
-              <span className="text-ink">{booking.ticket_code}</span>
-            </p>
+            <p className="font-mono text-[12px] leading-snug text-ink/70">Show at the door</p>
+            <p className="font-mono text-[12px] break-all">{booking.ticket_code}</p>
           </div>
         )}
         {booking.can_cancel && !confirming && (
