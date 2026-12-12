@@ -62,7 +62,7 @@ npm run dev
 ## Tests
 
 ```bash
-cd backend && pytest --cov=app      # 111 tests, 99% coverage
+cd backend && pytest --cov=app      # 115 tests, 99% coverage
 cd frontend && npm test             # 82 tests
 ```
 
