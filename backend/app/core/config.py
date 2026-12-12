@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -17,6 +18,15 @@ class Settings(BaseSettings):
     demo_admin_password: str = "Admin123!"
     demo_user_email: str = "user@example.com"
     demo_user_password: str = "User1234!"
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, url: str) -> str:
+        # Render (and Heroku-style hosts) give postgres:// URLs; we ship psycopg 3, not psycopg2.
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url.removeprefix(prefix)
+        return url
 
 
 settings = Settings()
