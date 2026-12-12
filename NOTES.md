@@ -85,7 +85,7 @@ backend/app/
 - Passwords need 8+ characters, a letter, a number and a special character. One `StrongPassword` type in `auth/schemas.py` applies to register and to change-password; the frontend checklist mirrors it, but the API is the real gate.
 - Login doesn't check the rules, so older accounts can still log in.
 - A wrong current password in change-password is **400, not 401**: the token is valid, and the frontend reads any 401 as "session ended" and logs out.
-- Known gap: `python -m app.create_admin` doesn't apply the rules when it creates a new user.
+- `python -m app.create_admin` applies the same `StrongPassword` rules when it creates a new user; promoting an existing user leaves their password alone.
 
 ## Deleting an event people hold tickets for
 - Still a 409, but the message says how many **people** (distinct users with confirmed bookings, not bookings) hold tickets: "Can't delete: 2 people hold tickets for this event." The count runs under the same row lock as before.
