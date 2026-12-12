@@ -95,6 +95,7 @@ error codes) is in [NOTES.md](NOTES.md). The visual direction is in
 |---|---|
 | ![Book modal](docs/screenshots/book-modal.jpg) | ![Your tickets](docs/screenshots/your-tickets.jpg) |
 | ![Box office](docs/screenshots/box-office-admin.jpg) | ![Phone, 375px](docs/screenshots/phone-375.png) |
+| ![Log in](docs/screenshots/login.png) | ![Create an account](docs/screenshots/register.png) |
 
 ## My AI Usage
 
