@@ -1,3 +1,7 @@
+import pytest
+from sqlalchemy import select
+
+from app.auth.models import User
 from app.core.security import verify_password
 from app.create_admin import create_admin
 
@@ -17,3 +21,11 @@ def test_create_admin_promotes_existing_user_and_keeps_password(client, db):
 
     assert user.is_admin is True
     assert verify_password("s3cret-pass", user.password_hash)
+
+
+@pytest.mark.parametrize("weak", ["short1!", "no-digits-here", "12345678!", "letters1234"])
+def test_create_admin_rejects_weak_password_for_new_user(db, weak):
+    with pytest.raises(ValueError):
+        create_admin(db, "new-admin@example.com", weak)
+
+    assert db.scalar(select(User)) is None
