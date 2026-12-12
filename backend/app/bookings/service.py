@@ -4,6 +4,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import User
+from app.core.clock import IST
 from app.bookings.models import Booking, BookingStatus
 from app.events.models import Event
 from app.events.service import get_event
@@ -35,6 +36,27 @@ class NotYourBooking(Exception):
 class BookingAlreadyCancelled(Exception):
     def __init__(self):
         super().__init__("Booking is already cancelled")
+
+
+class TicketNotFound(Exception):
+    def __init__(self):
+        super().__init__("No ticket with that code")
+
+
+class AlreadyCheckedIn(Exception):
+    def __init__(self, at: datetime):
+        local = at.astimezone(IST)
+        super().__init__(f"Already checked in at {local.hour % 12 or 12}:{local:%M %p} IST, {local.day} {local:%b %Y}")
+
+
+class TicketAlreadyUsed(Exception):
+    def __init__(self):
+        super().__init__("This ticket has already been used")
+
+
+class TicketCancelled(Exception):
+    def __init__(self):
+        super().__init__("This ticket was cancelled")
 
 
 def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) -> Booking:
@@ -69,14 +91,16 @@ def cancel(db: Session, user: User, booking_id: int, now: datetime) -> Booking:
     if booking.event.starts_at <= now:
         raise EventAlreadyStarted
     # Conditional UPDATE: if two cancels race, only one matches the confirmed row,
-    # so seats are returned exactly once.
+    # so seats are returned exactly once; a ticket checked in meanwhile doesn't match either.
     cancelled = db.execute(
         update(Booking)
-        .where(Booking.id == booking_id, Booking.status == BookingStatus.confirmed)
+        .where(Booking.id == booking_id, Booking.status == BookingStatus.confirmed, Booking.checked_in_at.is_(None))
         .values(status=BookingStatus.cancelled)
     )
     if cancelled.rowcount == 0:
-        db.rollback()
+        db.rollback()  # also expires booking, so the checks below see the current row
+        if booking.checked_in_at is not None:
+            raise TicketAlreadyUsed
         raise BookingAlreadyCancelled
     db.execute(
         update(Event)
@@ -96,6 +120,33 @@ def my_bookings(db: Session, user: User) -> list[Booking]:
             .order_by(Booking.booked_at.desc(), Booking.id.desc())
         )
     )
+
+
+def find_ticket(db: Session, code: str) -> Booking:
+    booking = db.scalar(
+        select(Booking).options(joinedload(Booking.event), joinedload(Booking.user)).where(Booking.ticket_code == code)
+    )
+    if booking is None:
+        raise TicketNotFound
+    return booking
+
+
+def check_in(db: Session, code: str, now: datetime) -> Booking:
+    # Check and mark in one conditional UPDATE: two scans of the same ticket can't both pass.
+    checked = db.scalar(
+        update(Booking)
+        .where(Booking.ticket_code == code, Booking.status == BookingStatus.confirmed, Booking.checked_in_at.is_(None))
+        .values(checked_in_at=now)
+        .returning(Booking.id)
+    )
+    if checked is None:
+        db.rollback()
+        booking = find_ticket(db, code)  # raises TicketNotFound; otherwise explain the refusal
+        if booking.status == BookingStatus.cancelled:
+            raise TicketCancelled
+        raise AlreadyCheckedIn(booking.checked_in_at)
+    db.commit()
+    return find_ticket(db, code)
 
 
 def _raise_booking_refusal(db: Session, event_id: int, now: datetime) -> None:

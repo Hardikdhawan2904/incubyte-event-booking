@@ -19,11 +19,19 @@ export type Booking = {
   total_price: string
   booked_at: string
   status: 'confirmed' | 'cancelled'
+  ticket_code: string
+  checked_in_at: string | null
 }
 
 export type MyBooking = Booking & {
   event: Pick<Event, 'id' | 'code' | 'name' | 'venue' | 'category' | 'starts_at'>
   can_cancel: boolean
+}
+
+/** What the door sees when a ticket's code is looked up (admin only). */
+export type CheckInTicket = Pick<Booking, 'ticket_code' | 'tickets' | 'status' | 'checked_in_at'> & {
+  holder_email: string
+  event: MyBooking['event']
 }
 
 export type User = { id: number; email: string; is_admin: boolean }

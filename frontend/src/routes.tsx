@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router'
 import { Account } from './pages/Account'
 import { AuthPage } from './pages/AuthPage'
 import { BoxOfficeAdmin } from './pages/BoxOfficeAdmin'
+import { CheckIn } from './pages/CheckIn'
 import { RequireAdmin, RequireLogin } from './pages/guards'
 import { Layout } from './pages/Layout'
 import { WhatsOn } from './pages/WhatsOn'
@@ -19,7 +20,13 @@ export const routes: RouteObject[] = [
           { path: '/', element: <WhatsOn /> },
           { path: '/tickets', element: <YourTickets /> },
           { path: '/account', element: <Account /> },
-          { element: <RequireAdmin />, children: [{ path: '/admin', element: <BoxOfficeAdmin /> }] },
+          {
+            element: <RequireAdmin />,
+            children: [
+              { path: '/admin', element: <BoxOfficeAdmin /> },
+              { path: '/admin/check-in/:code', element: <CheckIn /> },
+            ],
+          },
         ],
       },
     ],

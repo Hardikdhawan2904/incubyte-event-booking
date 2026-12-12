@@ -100,3 +100,28 @@ def test_concurrent_cancels_return_seats_exactly_once(user, make_event):
     assert results.count(True) == 1
     with TestSession() as db:
         assert db.get(Event, event.id).seats_available == 10
+
+
+def test_cannot_cancel_a_ticket_that_has_been_checked_in(client, db, user_headers, admin_headers, frozen_now, make_event):
+    event = make_event(seats_available=10)
+    booking_id = booked(client, user_headers, event, tickets=2)
+    code = db.get(Booking, booking_id).ticket_code
+    client.post(f"/api/admin/check-in/{code}", headers=admin_headers)
+
+    response = cancel(client, user_headers, booking_id)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "This ticket has already been used"
+    db.expire_all()
+    assert db.get(Booking, booking_id).status == BookingStatus.confirmed
+    assert db.get(Event, event.id).seats_available == 8
+
+
+def test_my_bookings_offer_no_cancel_for_a_checked_in_ticket(client, db, user_headers, admin_headers, frozen_now, make_event):
+    booking_id = booked(client, user_headers, make_event(seats_available=10))
+    client.post(f"/api/admin/check-in/{db.get(Booking, booking_id).ticket_code}", headers=admin_headers)
+
+    [mine] = client.get("/api/bookings/me", headers=user_headers).json()
+
+    assert mine["can_cancel"] is False
+    assert mine["checked_in_at"] == "2030-01-01T12:00:00Z"

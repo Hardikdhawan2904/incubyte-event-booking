@@ -64,6 +64,13 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
+    # Tests pass their own connection (see tests/test_migrations.py).
+    if (connection := config.attributes.get("connection")) is not None:
+        context.configure(connection=connection, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

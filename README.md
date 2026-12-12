@@ -21,8 +21,13 @@ history shows a failing test (`(red)`) before each piece of behaviour (`(green)`
   - Sold-out and started events can't be booked.
 - **Your tickets:** every booking, soonest event first.
   - Cancel before the event starts, after a confirmation that names the refund; the seats go back on sale.
+  - Each valid ticket shows a QR code and its ticket code, to show at the door.
 - **Box office (admin):** add, edit (seats excluded on purpose, see NOTES.md) and delete events, and add seats.
   - An event that people hold tickets for can't be deleted.
+- **Check-in at the door (admin):** scanning a ticket's QR opens its check-in page, or the code can be typed into Box office.
+  - The page says whether the ticket is valid, already checked in (and when), cancelled or invalid.
+  - A ticket checks in exactly once: one conditional SQL update, so two scans at the same moment can't both pass.
+  - A checked-in ticket can no longer be cancelled.
 
 All times are stored in UTC and shown in IST.
 
@@ -77,15 +82,15 @@ npm run dev
 ## Tests
 
 ```bash
-cd backend && pytest --cov=app      # 118 tests, 99% coverage
-cd frontend && npm test             # 82 tests
-cd frontend && npm run e2e          # Playwright: register, book, cancel (needs the API running and seeded;
+cd backend && pytest --cov=app      # 133 tests, 99% coverage
+cd frontend && npm test             # 98 tests
+cd frontend && npm run e2e          # Playwright: book and cancel; book and check in (needs the API running and seeded;
                                     # first time: npx playwright install chromium)
 ```
 
 Full output: [docs/test-report.txt](docs/test-report.txt).
 
-GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs both suites on every push, against a real Postgres 17, and fails if backend coverage drops below 95%. It also runs the frontend lint and build, and the Playwright test against a seeded API in Chromium.
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs both suites on every push, against a real Postgres 17, and fails if backend coverage drops below 95%. It also runs the frontend lint and build, and the Playwright tests against a seeded API in Chromium.
 
 ## API
 
@@ -101,6 +106,8 @@ GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) ru
 | POST | `/api/events/{id}/book` | logged in |
 | GET | `/api/bookings/me` | logged in |
 | POST | `/api/bookings/{id}/cancel` | the booking's owner |
+| GET | `/api/admin/check-in/{code}` | admin |
+| POST | `/api/admin/check-in/{code}` | admin |
 
 ## Design decisions
 
@@ -114,6 +121,7 @@ error codes) is in [NOTES.md](NOTES.md). The visual direction is in
 - **No pagination.** Lists return everything, which is fine for tens of events. Next: `limit`/`offset` (or cursor) on `/api/events`, search and bookings.
 - **No payments or email.** A booking is confirmed straight away and nothing is sent. Next: a payment provider with a pending status until it confirms, and a confirmation email with the ticket.
 - **Box office lists only upcoming events**, because it uses the same endpoint as customers. Past events can't be seen or tidied up from the UI. Next: an admin-only list with a past/upcoming toggle.
+- **Check-in needs a connection, and the code is a random token, not a signed ticket.** Every scan asks the API, so the door can't check people in offline, and a ticket is only as good as the database row it points to. That keeps revocation simple (cancel the booking and the code stops working) and the code unguessable (16 random bytes). Next: signed tickets (for example a JWT or an HMAC over the booking) that a scanner app can verify offline and sync later, and a camera scanner inside Box office.
 - **Demo logins are seeded with known passwords.** Fine for a local demo; anywhere public they must be set through `DEMO_*` or left out, and real admins created with `create_admin`.
 - **Deploy plan:** frontend on Vercel, API and Postgres on Render or Railway, with CORS limited to the frontend's domain, `JWT_SECRET` and the database URL from the host's secret settings, and `alembic upgrade head` as the release step.
 

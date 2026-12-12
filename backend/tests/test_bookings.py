@@ -99,3 +99,14 @@ def test_not_enough_seats_message_uses_singular_for_one_seat(client, user_header
     response = book(client, user_headers, event.id, 2)
 
     assert response.json()["detail"] == "Only 1 seat available"
+
+
+def test_each_booking_gets_its_own_ticket_code(client, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=10)
+
+    first = client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=user_headers).json()
+    second = client.post(f"/api/events/{event.id}/book", json={"tickets": 1}, headers=user_headers).json()
+
+    assert len(first["ticket_code"]) >= 20
+    assert first["ticket_code"] != second["ticket_code"]
+    assert first["checked_in_at"] is None

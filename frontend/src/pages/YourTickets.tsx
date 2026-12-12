@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { QRCodeSVG } from 'qrcode.react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { api, type MyBooking } from '../api'
 import { categoryStrip } from '../categories'
+import { checkInState, checkInUrl } from '../checkIn'
 import { formatEventDate, formatRupees } from '../format'
 
 const pill =
@@ -68,6 +70,7 @@ function TicketStub({ booking }: { booking: MyBooking }) {
   const queryClient = useQueryClient()
   const [confirming, setConfirming] = useState(false)
   const cancelled = booking.status === 'cancelled'
+  const state = checkInState(booking)
   const ticketWord = booking.tickets === 1 ? 'ticket' : 'tickets'
   const total = formatRupees(booking.total_price)
 
@@ -102,9 +105,22 @@ function TicketStub({ booking }: { booking: MyBooking }) {
         <p
           className={`self-start font-mono text-[12px] tracking-widest uppercase ${cancelled ? 'text-signal' : 'text-ink'}`}
         >
-          {cancelled ? 'Cancelled' : 'Confirmed'}
-          {!cancelled && !booking.can_cancel && <span className="text-ink/60"> · Event started</span>}
+          {{ valid: 'Confirmed', used: 'Checked in', cancelled: 'Cancelled' }[state]}
+          {state === 'valid' && !booking.can_cancel && <span className="text-ink/60"> · Event started</span>}
         </p>
+        {state === 'valid' && (
+          <div className="flex flex-col items-start gap-1">
+            <QRCodeSVG
+              value={checkInUrl(window.location.origin, booking.ticket_code)}
+              size={96}
+              role="img"
+              aria-label="QR code to check in this ticket"
+              className="border border-ink bg-paper p-1"
+            />
+            <p className="font-mono text-[12px] leading-snug text-ink/70">Show at the door</p>
+            <p className="font-mono text-[12px] break-all">{booking.ticket_code}</p>
+          </div>
+        )}
         {booking.can_cancel && !confirming && (
           <button
             type="button"

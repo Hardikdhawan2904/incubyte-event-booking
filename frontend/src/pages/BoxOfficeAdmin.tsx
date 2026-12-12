@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 import { api, type Category, type Event } from '../api'
+import { codeFromInput } from '../checkIn'
 import { fieldClass } from '../components/PasswordField'
 import { formatEventDate, formatRupees, fromIstInput, toIstInput } from '../format'
 
@@ -36,6 +38,8 @@ export function BoxOfficeAdmin() {
       </div>
 
       {panel?.kind === 'form' && !panel.event && <EventForm onDone={close} />}
+
+      <CheckInBox />
 
       {events.isPending && <p aria-busy="true" className="font-mono text-[13px] text-ink/70">Loading events…</p>}
       {events.isError && (
@@ -312,5 +316,42 @@ function ConfirmDelete({ event, onDone }: { event: Event; onDone: () => void }) 
       </button>
       <ErrorLine error={remove.error} />
     </div>
+  )
+}
+
+function CheckInBox() {
+  const navigate = useNavigate()
+  const id = useId()
+  const [text, setText] = useState('')
+
+  function find(e: FormEvent) {
+    e.preventDefault()
+    const code = codeFromInput(text)
+    if (code) navigate(`/admin/check-in/${encodeURIComponent(code)}`)
+  }
+
+  return (
+    <form onSubmit={find} aria-labelledby={`${id}-title`} className="flex flex-col gap-2 border border-ink bg-stock p-4 sm:flex-row sm:items-end">
+      <div className="flex flex-1 flex-col gap-1">
+        <h2 id={`${id}-title`} className="font-display text-xl font-bold">
+          Check in a ticket
+        </h2>
+        <label htmlFor={id} className="font-mono text-[13px] tracking-widest uppercase">
+          Ticket code
+        </label>
+        <input
+          id={id}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Code or QR link"
+          autoComplete="off"
+          spellCheck={false}
+          className={`${fieldClass} font-mono`}
+        />
+      </div>
+      <button type="submit" className={solid}>
+        Find ticket
+      </button>
+    </form>
   )
 }

@@ -16,6 +16,8 @@ function booking(overrides: Partial<MyBooking> = {}): MyBooking {
     total_price: '4998.00',
     booked_at: '2026-12-01T10:00:00Z',
     status: 'confirmed',
+    ticket_code: 'Tk7_aB-9xQ2mZ4pL0wE3rS',
+    checked_in_at: null,
     can_cancel: true,
     event: {
       id: 3,
@@ -46,6 +48,33 @@ afterEach(() => {
 })
 
 describe('Your tickets', () => {
+  it('shows a QR code for check-in and the ticket code as text', async () => {
+    api(() => [200, [booking()]])
+    renderApp('/tickets')
+
+    const ticket = await row('Prateek Kuhad: Silhouettes Tour')
+    expect(within(ticket).getByRole('img', { name: 'QR code to check in this ticket' })).toBeInTheDocument()
+    expect(ticket).toHaveTextContent('Tk7_aB-9xQ2mZ4pL0wE3rS')
+  })
+
+  it('shows a checked-in ticket as used, with no QR code and no cancel', async () => {
+    api(() => [200, [booking({ checked_in_at: '2027-01-18T13:40:00Z', can_cancel: false })]])
+    renderApp('/tickets')
+
+    const ticket = await row('Prateek Kuhad: Silhouettes Tour')
+    expect(ticket).toHaveTextContent('Checked in')
+    expect(within(ticket).queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument()
+    expect(within(ticket).queryByRole('button', { name: 'Cancel tickets' })).not.toBeInTheDocument()
+  })
+
+  it('shows no QR code for a cancelled booking', async () => {
+    api(() => [200, [booking({ status: 'cancelled', can_cancel: false })]])
+    renderApp('/tickets')
+
+    const ticket = await row('Prateek Kuhad: Silhouettes Tour')
+    expect(within(ticket).queryByRole('img', { name: /QR code/ })).not.toBeInTheDocument()
+  })
+
   it('shows each booking with date, event, venue, tickets and total', async () => {
     api(() => [200, [booking()]])
     renderApp('/tickets')
