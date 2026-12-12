@@ -87,10 +87,10 @@ backend/app/
 - A wrong current password in change-password is **400, not 401**: the token is valid, and the frontend reads any 401 as "session ended" and logs out.
 - Known gap: `python -m app.create_admin` doesn't apply the rules when it creates a new user.
 
-## Deleting an event people hold tickets for (Hardik's copy)
+## Deleting an event people hold tickets for
 - Still a 409, but the message says how many **people** (distinct users with confirmed bookings, not bookings) hold tickets: "Can't delete: 2 people hold tickets for this event." The count runs under the same row lock as before.
 
-## Design review changes (Hardik's)
+## Browser review changes (a review Hardik asked Claude to run)
 - One price per event, so cards show "₹X", not "From ₹X". Event codes appear only in Box office.
 - Your tickets: upcoming events soonest first, then past ones most recent first. Sorted in the frontend; the API still returns newest booking first.
 - Box office is a table from 640px up and stacked cards below that; Edit opens under its own row and focuses the form.

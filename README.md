@@ -104,9 +104,10 @@ screenshot reviews.
 **How I used it:**
 - Claude wrote most of the code, test-first.
 - I made the design decisions at each key choice: stack, schema, auth, how seats are taken, the 422 for seats on edit, and the password rules.
-- I reviewed the app in the browser and sent fix lists, as design reviews and an admin review.
+- I had Claude run browser reviews of the customer pages and of Box office in Chrome; it found the issues and fixed them test-first.
 - Every AI-assisted commit has a `Co-authored-by: Claude` trailer and a note saying what Claude did and what I did.
 - The raw chat logs are in [`prompts/`](prompts/).
+- One session also contained unrelated personal job-search conversation; only its Incubyte turns are included, unedited.
 
 **Reflection:**
 
