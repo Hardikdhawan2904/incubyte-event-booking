@@ -1,8 +1,11 @@
+import pytest
 from sqlalchemy import func, select
 
+from app.auth.models import User
+from app.core.security import verify_password
 from app.events.models import Category, Event
 from app.events.schemas import EventIn
-from app.seed import SEED_EVENTS, seed_events
+from app.seed import SEED_EVENTS, seed_demo_users, seed_events
 from tests.conftest import NOW
 
 
@@ -38,3 +41,32 @@ def test_seed_is_idempotent(db):
     seed_events(db, NOW)
 
     assert db.scalar(select(func.count()).select_from(Event)) == len(SEED_EVENTS)
+
+
+DEMO = dict(admin_email="admin@demo.test", admin_password="Admin123!",
+            user_email="user@demo.test", user_password="User1234!")
+
+
+def test_seed_creates_a_demo_admin_and_a_demo_user_who_can_log_in(client, db):
+    seed_demo_users(db, **DEMO)
+
+    admin = client.post("/api/auth/login", json={"email": "admin@demo.test", "password": "Admin123!"})
+    user = client.post("/api/auth/login", json={"email": "user@demo.test", "password": "User1234!"})
+    assert admin.status_code == user.status_code == 200
+    assert db.scalar(select(User).where(User.email == "admin@demo.test")).is_admin
+    assert not db.scalar(select(User).where(User.email == "user@demo.test")).is_admin
+
+
+def test_seeding_demo_users_twice_leaves_existing_accounts_alone(db):
+    seed_demo_users(db, **DEMO)
+    seed_demo_users(db, **{**DEMO, "user_password": "Changed99!"})
+
+    assert db.scalar(select(func.count()).select_from(User)) == 2
+    user = db.scalar(select(User).where(User.email == "user@demo.test"))
+    assert verify_password("User1234!", user.password_hash)
+
+
+def test_demo_passwords_follow_the_register_rules(db):
+    with pytest.raises(ValueError):
+        seed_demo_users(db, **{**DEMO, "admin_password": "admin"})
+    assert db.scalar(select(User)) is None
