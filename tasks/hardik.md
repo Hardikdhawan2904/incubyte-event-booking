@@ -18,7 +18,7 @@ These are real things for Hardik to do while the kata is built. Each one he fini
 - [ ] Choose the final accent colour and fonts after seeing the first screen.
 - [ ] Do each design review at 375px and 1280px. Give at least one concrete fix per page ("too cramped", "price should be bigger").
 - [ ] Write the empty-state and error copy in your own voice.
-- [ ] Book the last seat of a nearly sold-out event in two browser tabs and check that only one succeeds.
+- [x] Book the last seat of a nearly sold-out event in two browser tabs and check that only one succeeds. (12 Dec: Hardik ran it with two accounts; it worked as expected.)
 
 ## Wrap-up
 - [ ] Write the README "My AI Usage" reflection yourself. 3–5 honest sentences: what AI sped up, where you had to correct it, what you'd do differently.

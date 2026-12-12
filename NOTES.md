@@ -54,6 +54,7 @@ backend/app/
 - **Seats are taken with one conditional UPDATE:**
   `UPDATE events SET seats_available = seats_available - :n WHERE id = :id AND seats_available >= :n AND starts_at > :now RETURNING price`.
   The check and the decrement are a single atomic statement, so two users racing for the last seats can't both succeed: Postgres row-locks during the UPDATE, and the second one re-checks `seats_available >= :n` against the committed value. 0 rows updated → the booking is rejected and nothing changed.
+  Manual check (12 Dec): Hardik booked the last seat from two tabs logged in as two different accounts; it worked as expected, matching the automated thread test in `test_booking_concurrency.py`.
   - vs `SELECT ... FOR UPDATE`: same safety, but the lock is held across Python round trips and the rules are split between SQL and Python. The conditional UPDATE needs no explicit lock.
   - When 0 rows come back, the service reads the event once to give the *reason* (404 not found / 409 started / 409 not enough seats). That read only builds the error message; it doesn't decide anything.
 - **DB CHECK `seats_available >= 0`:** a last line of defence. Even a future bug can't oversell; Postgres refuses the write.
