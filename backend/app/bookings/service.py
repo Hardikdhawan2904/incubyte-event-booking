@@ -37,6 +37,11 @@ class BookingAlreadyCancelled(Exception):
         super().__init__("Booking is already cancelled")
 
 
+class TicketNotFound(Exception):
+    def __init__(self):
+        super().__init__("No ticket with that code")
+
+
 def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) -> Booking:
     # Check and decrement in one atomic statement: concurrent bookings can't oversell.
     unit_price = db.scalar(
@@ -96,6 +101,15 @@ def my_bookings(db: Session, user: User) -> list[Booking]:
             .order_by(Booking.booked_at.desc(), Booking.id.desc())
         )
     )
+
+
+def find_ticket(db: Session, code: str) -> Booking:
+    booking = db.scalar(
+        select(Booking).options(joinedload(Booking.event), joinedload(Booking.user)).where(Booking.ticket_code == code)
+    )
+    if booking is None:
+        raise TicketNotFound
+    return booking
 
 
 def _raise_booking_refusal(db: Session, event_id: int, now: datetime) -> None:

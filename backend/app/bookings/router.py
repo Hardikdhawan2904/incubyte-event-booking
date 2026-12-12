@@ -4,9 +4,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.auth.dependencies import CurrentUser
+from app.auth.dependencies import CurrentUser, require_admin
 from app.bookings import service
-from app.bookings.schemas import BookingOut, BookingRequest, EventSummary, MyBookingOut
+from app.bookings.schemas import BookingOut, BookingRequest, EventSummary, MyBookingOut, TicketCheckInOut
 from app.core.clock import get_now
 from app.core.db import get_db
 
@@ -36,3 +36,8 @@ def list_my_bookings(user: CurrentUser, db: DbSession, now: Now):
 @router.post("/bookings/{booking_id}/cancel", response_model=BookingOut)
 def cancel_booking(booking_id: int, user: CurrentUser, db: DbSession, now: Now):
     return service.cancel(db, user, booking_id, now)
+
+
+@router.get("/admin/check-in/{code}", response_model=TicketCheckInOut, dependencies=[Depends(require_admin)])
+def look_up_ticket(code: str, db: DbSession):
+    return service.find_ticket(db, code)

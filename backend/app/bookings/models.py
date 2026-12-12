@@ -6,6 +6,7 @@ from enum import StrEnum
 from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.auth.models import User
 from app.core.db import Base
 from app.events.models import Event
 
@@ -37,6 +38,7 @@ class Booking(Base):
     checked_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     event: Mapped[Event] = relationship()
+    user: Mapped[User] = relationship()
 
     def can_cancel(self, now: datetime) -> bool:
         return self.status == BookingStatus.confirmed and self.event.starts_at > now

@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasPath, BaseModel, ConfigDict, Field
 
 from app.bookings.models import BookingStatus
 from app.core.types import UtcDatetime
@@ -41,3 +41,14 @@ class EventSummary(BaseModel):
 class MyBookingOut(BookingOut):
     event: EventSummary
     can_cancel: bool
+
+
+class TicketCheckInOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    ticket_code: str
+    holder_email: str = Field(validation_alias=AliasPath("user", "email"))
+    tickets: int
+    status: BookingStatus
+    checked_in_at: UtcDatetime | None
+    event: EventSummary
