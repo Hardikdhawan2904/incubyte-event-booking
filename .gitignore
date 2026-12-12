@@ -15,3 +15,5 @@ ASSESSMENT.md
 
 # Third-party screenshots used as design references stay local
 docs/references/*.png
+test-results/
+playwright-report/

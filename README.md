@@ -79,11 +79,13 @@ npm run dev
 ```bash
 cd backend && pytest --cov=app      # 115 tests, 99% coverage
 cd frontend && npm test             # 82 tests
+cd frontend && npm run e2e          # Playwright: register, book, cancel (needs the API running and seeded;
+                                    # first time: npx playwright install chromium)
 ```
 
 Full output: [docs/test-report.txt](docs/test-report.txt).
 
-GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs both suites on every push, against a real Postgres 17, and fails if backend coverage drops below 95%. It also runs the frontend lint and build.
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs both suites on every push, against a real Postgres 17, and fails if backend coverage drops below 95%. It also runs the frontend lint and build, and the Playwright test against a seeded API in Chromium.
 
 ## API
 
