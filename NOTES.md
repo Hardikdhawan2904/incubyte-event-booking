@@ -95,3 +95,8 @@ backend/app/
 - One price per event, so cards show "₹X", not "From ₹X". Event codes appear only in Box office.
 - Your tickets: upcoming events soonest first, then past ones most recent first. Sorted in the frontend; the API still returns newest booking first.
 - Box office is a table from 640px up and stacked cards below that; Edit opens under its own row and focuses the form.
+
+## Demo logins, Docker and the end-to-end test (Hardik's request, 12 Dec)
+- **Demo logins in the seed:** `python -m app.seed` also creates `admin@example.com` and `user@example.com` (passwords in the README), from `DEMO_*` settings with defaults. They go through the same `StrongPassword` rules as register, and an existing email is left alone, so re-running never resets a password. Known passwords are fine for a local demo only; `create_admin` is still how real admins are made.
+- **`docker compose up --build`:** the API image runs `alembic upgrade head` and the seed before uvicorn, so a fresh volume comes up ready. nginx serves the built frontend and proxies `/api` to the API container, the same single-origin setup as the Vite proxy, so still no CORS. The API port isn't published, so it can't clash with a local `uvicorn` on 8000. `docker compose up -d db` gives the database alone for the manual steps.
+- **Playwright test:** one journey (register, book, cancel) in Chromium, in CI against a migrated and seeded API. Selectors are roles and labels, like the unit tests. An early version passed by accident: it checked the event name before the tickets page had loaded and found it on What's on; it now waits for the "Your tickets" heading and checks inside that booking's row.
