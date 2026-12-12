@@ -63,6 +63,7 @@ REDACTIONS = [
     (re.compile(r"(?i)\bCGPA\b([^0-9\n]{0,12})\d{1,2}\.\d{1,2}"), r"CGPA\1[redacted]"),
     (re.compile(r"(?<![\w+/=.-])(?:\+91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?![\w+/=-])"), "[phone redacted]"),
     (re.compile(r"\bEY\b|Ernst (&|and) Young"), "[other company]"),
+    (re.compile(r"(?i)\bhaveloc\b(?:\.com)?"), "[placement portal]"),
     (re.compile(r"(?i)[a-z]:(?:\\+|/)users(?:\\+|/)dhawa\b"), "<home>"),
     (re.compile(r"(?i)/c/users/dhawa\b"), "<home>"),
     (re.compile(r"C--Users-dhawa\b"), "<home>"),
@@ -75,18 +76,51 @@ REDACTIONS.append((re.compile(rf"(?<![\d.]){_cgpa[1]}\\*\.{_cgpa[2]}(?!\d)"), "[
 EMAIL = re.compile(r"[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}")
 
 
-def redact(value):
+BASE64 = re.compile(r"[A-Za-z0-9+/=\s]{200,}")
+
+# In the other session, a few Incubyte planning turns also held personal plans
+# (another employer's test, the placement portal, college email, prep). Those sentences are
+# replaced; sentences about Incubyte stay as they were. Sentences about redacting
+# the logs mention the other employer but are about this kata, so they stay.
+PLANS_NOTE = "[redacted: unrelated personal plans]"
+PLANS = re.compile(
+    r"\bSRM\b(?!\s+KTR)|\[other company\](?:'s)?\s+(?:test|prep|is\b|recruiter)"
+    r"|(?:prep for|focus on|switch to)\s+\[other company\]|\baptitude\b",
+    re.I,
+)
+ABOUT_THIS_KATA = re.compile(r"CGPA|prompts/|redact|job-search details|CLAUDE\.md", re.I)
+SENTENCE_END = re.compile(r"(?:(?<=[.!?])|(?<=[.!?]\*\*))\s+")
+
+
+def drop_personal_plans(text: str) -> str:
+    text = re.sub(r"(?i)\bey\b", "[other company]", text)  # Hardik's lowercase mentions
+    lines = []
+    for line in text.split("\n"):
+        prefix, body = re.match(r"(\s*(?:[-*]|\d+\.)?\s*)(.*)", line).groups()
+        kept, changed = [], False
+        for sentence in SENTENCE_END.split(body):
+            if PLANS.search(sentence) and not ABOUT_THIS_KATA.search(sentence):
+                changed = True
+                if not kept or kept[-1] != PLANS_NOTE:
+                    kept.append(PLANS_NOTE)
+            else:
+                kept.append(sentence)
+        lines.append(prefix + " ".join(kept) if changed else line)
+    return "\n".join(lines)
+
+
+def redact(value, personal_plans: bool = False):
     """Redact every string inside a parsed record, so the JSON stays valid."""
     if isinstance(value, dict):
-        return {k: redact(v) for k, v in value.items()}
+        return {k: redact(v, personal_plans) for k, v in value.items()}
     if isinstance(value, list):
-        return [redact(v) for v in value]
-    if not isinstance(value, str):
+        return [redact(v, personal_plans) for v in value]
+    if not isinstance(value, str) or BASE64.fullmatch(value):  # leave screenshots intact
         return value
     value = EMAIL.sub(lambda m: m[0] if SAFE_EMAIL.search(m[0]) else "[email redacted]", value)
     for pattern, replacement in REDACTIONS:
         value = pattern.sub(replacement, value)
-    return value
+    return drop_personal_plans(value) if personal_plans else value
 
 
 def human_text(record: dict) -> str | None:
@@ -145,16 +179,16 @@ def hide_other_transcript_reads(records: list[dict]) -> list[dict]:
     return records
 
 
-def write(records: list[dict], name: str) -> None:
+def write(records: list[dict], name: str, personal_plans: bool = False) -> None:
     out = REPO / "prompts" / name
     with out.open("w", encoding="utf-8", newline="\n") as f:
         for r in records:
             if r.get("type") in KEEP_TYPES:
-                f.write(json.dumps(redact(r), ensure_ascii=False) + "\n")
+                f.write(json.dumps(redact(r, personal_plans), ensure_ascii=False) + "\n")
     print(f"{out.relative_to(REPO)}: {out.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":
     for path in sorted(project_dir(REPO).glob("*.jsonl")):
         write(hide_other_transcript_reads(read(path)), f"incubyte-session-{path.stem[:8]}.jsonl")
-    write(other_session_turns(read(OTHER_SESSION)), "other-session-incubyte-turns-only.jsonl")
+    write(other_session_turns(read(OTHER_SESSION)), "other-session-incubyte-turns-only.jsonl", personal_plans=True)

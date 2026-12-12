@@ -11,6 +11,7 @@ One session also contained unrelated personal job-search conversation; only its 
 
 What was changed, and nothing else:
 - **Redacted:** emails (example addresses kept), phone numbers, my CGPA, another employer's name, local paths, and login tokens.
+- **Mixed turns in the second session:** a few planning replies also covered personal plans (another employer's test, the placement portal, college email, test prep). Those sentences read `[redacted: unrelated personal plans]`; the Incubyte sentences around them are unchanged. A sentence that mixed both was redacted whole. The placement portal's name reads `[placement portal]` in both logs.
 - **Left out of the second session:** everything before its first Incubyte message, two job-search turns, and its automatic context summary, which was mostly job search.
 - **Hidden in the main session:** the input and output of the tool calls that read the second session's file to pick out its Incubyte turns, since that output showed the job-search part.
 - **Dropped from both:** the CLI's internal records (request caches, file snapshots, UI state). They repeat the conversation, and in the second session they carried its job-search part.
