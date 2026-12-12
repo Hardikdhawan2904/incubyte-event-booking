@@ -1,16 +1,21 @@
-"""Load demo events: python -m app.seed
+"""Load demo events and demo logins: python -m app.seed
 
 Dates are relative to now, so the demo always has upcoming events whenever it's run.
-Safe to run twice: events whose code already exists are skipped.
+Safe to run twice: events whose code already exists and users whose email already exists are skipped.
+Demo logins come from DEMO_* in .env (defaults in app.core.config). Real admins: python -m app.create_admin.
 """
 
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
+from pydantic import TypeAdapter
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.auth.models import User
+from app.auth.schemas import StrongPassword
+from app.core.security import hash_password
 from app.events.models import Event
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -71,10 +76,29 @@ def seed_events(db: Session, now: datetime) -> int:
     return len(new)
 
 
+def seed_demo_users(db: Session, admin_email: str, admin_password: str, user_email: str, user_password: str) -> int:
+    accounts = [(admin_email.lower(), admin_password, True), (user_email.lower(), user_password, False)]
+    for _, password, _ in accounts:
+        TypeAdapter(StrongPassword).validate_python(password)  # same rules as register
+    existing = set(db.scalars(select(User.email)))
+    new = [
+        User(email=email, password_hash=hash_password(password), is_admin=is_admin)
+        for email, password, is_admin in accounts
+        if email not in existing
+    ]
+    db.add_all(new)
+    db.commit()
+    return len(new)
+
+
 if __name__ == "__main__":  # pragma: no cover
     from app.core.clock import get_now
+    from app.core.config import settings
     from app.core.db import SessionLocal
 
     with SessionLocal() as session:
         added = seed_events(session, get_now())
         print(f"Added {added} event{'' if added == 1 else 's'}")
+        users = seed_demo_users(session, settings.demo_admin_email, settings.demo_admin_password,
+                                settings.demo_user_email, settings.demo_user_password)
+        print(f"Added {users} demo user{'' if users == 1 else 's'}")
