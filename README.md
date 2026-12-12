@@ -36,12 +36,27 @@ All times are stored in UTC and shown in IST.
 
 ## Run it locally
 
-You need Docker, Python 3.13 and Node 22.
+**With Docker only** (database, API and frontend):
+
+```bash
+cp .env.example .env          # then set JWT_SECRET to a long random string
+docker compose up --build     # app on http://localhost:8080
+```
+
+The API container runs the migrations and the seed before it starts, so the app opens with
+14 sample events and these demo logins (change them with `DEMO_*` in `.env`):
+
+| Role | Email | Password |
+|---|---|---|
+| Admin (Box office) | `admin@example.com` | `Admin123!` |
+| Customer | `user@example.com` | `User1234!` |
+
+**Or step by step** (you need Docker, Python 3.13 and Node 22):
 
 ```bash
 # 1. Database (Postgres on localhost:5434, plus an events_test DB for the tests)
 cp .env.example .env          # then set JWT_SECRET to a long random string
-docker compose up -d
+docker compose up -d db
 
 # 2. Backend (http://127.0.0.1:8000, API docs at /docs)
 cd backend
@@ -49,8 +64,8 @@ python -m venv .venv
 .venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
 alembic upgrade head
-python -m app.seed            # 14 sample events, dated relative to today
-python -m app.create_admin you@example.com   # makes (or promotes) an admin
+python -m app.seed            # 14 sample events (dated relative to today) and the demo logins above
+python -m app.create_admin you@example.com   # optional: a real admin (or promote an existing user)
 uvicorn app.main:app --reload
 
 # 3. Frontend (http://localhost:5173; /api is proxied to the backend)
@@ -90,6 +105,15 @@ GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) ru
 The reasoning behind each choice (schema, auth, concurrency on seat booking,
 error codes) is in [NOTES.md](NOTES.md). The visual direction is in
 [docs/design-brief.md](docs/design-brief.md).
+
+## Trade-offs and what I'd do next
+
+- **Token in localStorage, not an httpOnly cookie.** It survives a refresh and keeps the API stateless and simple, but any script on the page could read it, so an XSS bug would leak it. React escapes output, there is no `dangerouslySetInnerHTML`, and tokens expire after 60 minutes. Next: an httpOnly, SameSite cookie with CSRF protection, plus refresh tokens.
+- **No pagination.** Lists return everything, which is fine for tens of events. Next: `limit`/`offset` (or cursor) on `/api/events`, search and bookings.
+- **No payments or email.** A booking is confirmed straight away and nothing is sent. Next: a payment provider with a pending status until it confirms, and a confirmation email with the ticket.
+- **Box office lists only upcoming events**, because it uses the same endpoint as customers. Past events can't be seen or tidied up from the UI. Next: an admin-only list with a past/upcoming toggle.
+- **Demo logins are seeded with known passwords.** Fine for a local demo; anywhere public they must be set through `DEMO_*` or left out, and real admins created with `create_admin`.
+- **Deploy plan:** frontend on Vercel, API and Postgres on Render or Railway, with CORS limited to the frontend's domain, `JWT_SECRET` and the database URL from the host's secret settings, and `alembic upgrade head` as the release step.
 
 ## Screenshots
 
