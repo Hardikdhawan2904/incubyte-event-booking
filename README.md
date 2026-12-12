@@ -68,6 +68,8 @@ cd frontend && npm test             # 82 tests
 
 Full output: [docs/test-report.txt](docs/test-report.txt).
 
+GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) runs both suites on every push, against a real Postgres 17, and fails if backend coverage drops below 95%. It also runs the frontend lint and build.
+
 ## API
 
 | Method | Path | Who |
