@@ -7,7 +7,6 @@ Demo logins come from DEMO_* in .env (defaults in app.core.config). Real admins:
 
 from datetime import datetime, time, timedelta
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
 from pydantic import TypeAdapter
 from sqlalchemy import select
@@ -15,10 +14,10 @@ from sqlalchemy.orm import Session
 
 from app.auth.models import User
 from app.auth.schemas import StrongPassword
+from app.core.clock import IST
 from app.core.security import hash_password
 from app.events.models import Event
 
-IST = ZoneInfo("Asia/Kolkata")
 STARTED = "started"  # schedule marker: began an hour ago, so it shows as not bookable
 
 # (days from today, local start time in IST) or STARTED

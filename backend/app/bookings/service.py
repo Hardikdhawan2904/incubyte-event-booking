@@ -4,6 +4,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import User
+from app.core.clock import IST
 from app.bookings.models import Booking, BookingStatus
 from app.events.models import Event
 from app.events.service import get_event
@@ -40,6 +41,17 @@ class BookingAlreadyCancelled(Exception):
 class TicketNotFound(Exception):
     def __init__(self):
         super().__init__("No ticket with that code")
+
+
+class AlreadyCheckedIn(Exception):
+    def __init__(self, at: datetime):
+        local = at.astimezone(IST)
+        super().__init__(f"Already checked in at {local.hour % 12 or 12}:{local:%M %p} IST, {local.day} {local:%b %Y}")
+
+
+class TicketCancelled(Exception):
+    def __init__(self):
+        super().__init__("This ticket was cancelled")
 
 
 def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) -> Booking:
@@ -110,6 +122,24 @@ def find_ticket(db: Session, code: str) -> Booking:
     if booking is None:
         raise TicketNotFound
     return booking
+
+
+def check_in(db: Session, code: str, now: datetime) -> Booking:
+    # Check and mark in one conditional UPDATE: two scans of the same ticket can't both pass.
+    checked = db.scalar(
+        update(Booking)
+        .where(Booking.ticket_code == code, Booking.status == BookingStatus.confirmed, Booking.checked_in_at.is_(None))
+        .values(checked_in_at=now)
+        .returning(Booking.id)
+    )
+    if checked is None:
+        db.rollback()
+        booking = find_ticket(db, code)  # raises TicketNotFound; otherwise explain the refusal
+        if booking.status == BookingStatus.cancelled:
+            raise TicketCancelled
+        raise AlreadyCheckedIn(booking.checked_in_at)
+    db.commit()
+    return find_ticket(db, code)
 
 
 def _raise_booking_refusal(db: Session, event_id: int, now: datetime) -> None:

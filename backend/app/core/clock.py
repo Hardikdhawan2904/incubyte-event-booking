@@ -1,4 +1,7 @@
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
+
+IST = ZoneInfo("Asia/Kolkata")  # the app shows every time in IST
 
 
 def get_now() -> datetime:

@@ -41,3 +41,8 @@ def cancel_booking(booking_id: int, user: CurrentUser, db: DbSession, now: Now):
 @router.get("/admin/check-in/{code}", response_model=TicketCheckInOut, dependencies=[Depends(require_admin)])
 def look_up_ticket(code: str, db: DbSession):
     return service.find_ticket(db, code)
+
+
+@router.post("/admin/check-in/{code}", response_model=TicketCheckInOut, dependencies=[Depends(require_admin)])
+def check_in_ticket(code: str, db: DbSession, now: Now):
+    return service.check_in(db, code, now)
