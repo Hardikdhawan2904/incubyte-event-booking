@@ -65,3 +65,33 @@ def test_only_admins_see_a_guest_list(client, user_headers, make_event):
 
     assert guest_list(client, user_headers, event.id).status_code == 403
     assert guest_list(client, {}, event.id).status_code == 401
+
+
+def attendance(client, headers):
+    return client.get("/api/admin/events/attendance", headers=headers)
+
+
+def test_attendance_counts_tickets_sold_and_checked_in_per_event(
+    client, db, user_headers, admin_headers, frozen_now, make_event
+):
+    gig, play, empty = make_event(seats_available=20), make_event(seats_available=20), make_event()
+    other_headers = headers_for(make_user(db, "second@example.com", is_admin=False))
+    at_the_door = book(client, user_headers, gig, tickets=2)
+    book(client, other_headers, gig, tickets=3)
+    cancelled = book(client, user_headers, gig, tickets=4)
+    client.post(f"/api/bookings/{cancelled['id']}/cancel", headers=user_headers)
+    book(client, user_headers, play, tickets=1)
+    client.post(f"/api/admin/check-in/{at_the_door['ticket_code']}", headers=admin_headers)
+
+    response = attendance(client, admin_headers)
+
+    assert response.status_code == 200
+    counts = {row["event_id"]: row for row in response.json()}
+    assert counts[gig.id] == {"event_id": gig.id, "sold": 5, "checked_in": 2}
+    assert counts[play.id] == {"event_id": play.id, "sold": 1, "checked_in": 0}
+    assert empty.id not in counts  # no confirmed bookings: the client shows 0 sold
+
+
+def test_only_admins_see_attendance(client, user_headers):
+    assert attendance(client, user_headers).status_code == 403
+    assert attendance(client, {}).status_code == 401
