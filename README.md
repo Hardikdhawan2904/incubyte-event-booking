@@ -161,4 +161,4 @@ I drafted this reflection with Claude's help, from my own notes on the project, 
 **https://boxoffice-bgpr.onrender.com** (Render free plan, set up by [`render.yaml`](render.yaml): Postgres, the API in Docker, and the frontend as a static site that forwards `/api` to the API).
 
 - The customer demo login above works there. The live admin password is not the one above; it is set as a secret on Render and given in the submission form.
-- On the free plan the API sleeps after 15 minutes idle, so the first request can take about a minute. The free database expires after 30 days.
+- On the free plan the API sleeps after 15 minutes idle. A scheduled GitHub Action ([`keep-awake.yml`](.github/workflows/keep-awake.yml)) pings it every 10 minutes so it stays awake; if GitHub delays a run, the first request can still take about a minute. The free database expires after 30 days.
