@@ -11,7 +11,7 @@ export type Event = {
   seats_available: number
 }
 
-export type Booking = {
+type Booking = {
   id: number
   event_id: number
   tickets: number
