@@ -1,4 +1,4 @@
-# Boxoffice: event ticket booking
+# Boxoffice: Incubyte Event Ticket Booking System kata, by Hardik Dhawan
 
 A small ticket booking system built for the Incubyte Software Craftsperson kata.
 People sign up, browse what's on, book tickets and cancel them; admins run the box
@@ -85,7 +85,7 @@ npm run dev
 
 ```bash
 cd backend && pytest --cov=app      # 146 tests, 99% coverage
-cd frontend && npm test             # 108 tests
+cd frontend && npm test             # 110 tests
 cd frontend && npm run e2e          # Playwright: book and cancel; book and check in (needs the API running and seeded;
                                     # first time: npx playwright install chromium)
 ```
