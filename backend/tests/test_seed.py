@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 from sqlalchemy import func, select
 
@@ -17,7 +19,7 @@ def seeded(db):
 def test_seed_creates_a_realistic_mix_of_events(db):
     events = seeded(db)
 
-    assert 12 <= len(events) <= 15
+    assert 12 <= len(events) <= 20
     assert {e.category for e in events} == set(Category)
     assert len({e.price for e in events}) >= 8
 
@@ -29,6 +31,13 @@ def test_seed_includes_sold_out_nearly_sold_out_and_started_events(db):
     assert sum(e.seats_available == 0 for e in upcoming) == 1
     assert sum(0 < e.seats_available <= 5 for e in upcoming) >= 2
     assert sum(e.starts_at <= NOW for e in events) == 1
+
+
+def test_seed_includes_events_months_ahead_so_the_live_demo_stays_bookable(db):
+    events = seeded(db)
+
+    assert sum(e.starts_at > NOW + timedelta(days=90) for e in events) >= 3
+    assert max(e.starts_at for e in events) > NOW + timedelta(days=180)
 
 
 def test_seed_events_pass_the_same_validation_as_the_api():
