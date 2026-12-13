@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { Event } from '../api'
 import { formatEventDate, formatRupees, totalPrice } from '../format'
 
+// The API rejects more than this in one booking (BookingRequest in the backend).
+const MAX_TICKETS_PER_BOOKING = 10
+
 type Props = {
   event: Event
   onConfirm: (tickets: number) => Promise<void>
@@ -25,6 +28,8 @@ export function BookModal({ event, onConfirm, onClose }: Props) {
     }
   }, [onClose])
 
+  const maxTickets = Math.min(event.seats_available, MAX_TICKETS_PER_BOOKING)
+  const atBookingLimit = tickets >= MAX_TICKETS_PER_BOOKING && event.seats_available > MAX_TICKETS_PER_BOOKING
   const total = formatRupees(totalPrice(event.price, tickets))
   const label = `Book ${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} · ${total}`
 
@@ -80,12 +85,13 @@ export function BookModal({ event, onConfirm, onClose }: Props) {
             type="button"
             aria-label="One more ticket"
             className={stepper}
-            disabled={tickets >= event.seats_available || booking}
+            disabled={tickets >= maxTickets || booking}
             onClick={() => setTickets(tickets + 1)}
           >
             +
           </button>
         </div>
+        {atBookingLimit && <p className="mt-2 font-mono text-[13px] text-ink/70">Up to {MAX_TICKETS_PER_BOOKING} tickets per booking.</p>}
 
         {error && (
           <p role="alert" className="mt-4 font-mono text-[13px] text-signal">
