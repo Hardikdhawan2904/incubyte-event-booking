@@ -49,7 +49,7 @@ docker compose up --build     # app on http://localhost:8080
 ```
 
 The API container runs the migrations and the seed before it starts, so the app opens with
-14 sample events and these demo logins (change them with `DEMO_*` in `.env`):
+18 sample events and these demo logins (change them with `DEMO_*` in `.env`):
 
 | Role | Email | Password |
 |---|---|---|
@@ -69,7 +69,7 @@ python -m venv .venv
 .venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
 alembic upgrade head
-python -m app.seed            # 14 sample events (dated relative to today) and the demo logins above
+python -m app.seed            # 18 sample events (dated relative to today) and the demo logins above
 python -m app.create_admin you@example.com   # optional: a real admin (or promote an existing user)
 uvicorn app.main:app --reload
 

@@ -50,6 +50,15 @@ SEED_EVENTS = [
          category="concert", price=Decimal("999.00"), seats_available=500, schedule=(18, "17:00")),
     dict(code="IND-AUS-T20", name="India vs Australia, 3rd T20I", venue="Eden Gardens, Kolkata",
          category="sports", price=Decimal("2200.00"), seats_available=4, schedule=(26, "19:00")),
+    # Months ahead, so the live demo still has bookable events long after it was seeded.
+    dict(code="NH7-WEEKENDER", name="NH7 Weekender", venue="Mahalaxmi Lawns, Pune",
+         category="concert", price=Decimal("3999.00"), seats_available=900, schedule=(95, "15:00")),
+    dict(code="JAIPUR-LITFEST", name="Jaipur Literature Festival", venue="Hotel Clarks Amer, Jaipur",
+         category="conference", price=Decimal("750.00"), seats_available=600, schedule=(130, "10:00")),
+    dict(code="MOTHER-COURAGE", name="Mother Courage and Her Children", venue="Jagriti Theatre, Bengaluru",
+         category="theatre", price=Decimal("700.00"), seats_available=90, schedule=(160, "19:30")),
+    dict(code="ISL-FINAL", name="Indian Super League Final", venue="Salt Lake Stadium, Kolkata",
+         category="sports", price=Decimal("1500.00"), seats_available=2500, schedule=(200, "19:30")),
 ]
 
 
