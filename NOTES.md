@@ -148,3 +148,7 @@ backend/app/
 - Fixes with no new accounts: the frontend calls `wakeApi()` (a fire-and-forget `GET /api/health`) on page load, so the wake-up overlaps with typing; and the cron moved to :04, :14 etc., away from the top of the hour when GitHub's scheduler is busiest. Neither guarantees the API stays awake. That would need an outside pinger (UptimeRobot, cron-job.org) and a sign-up.
 - A warm login is still ~2s: bcrypt cost 12 on Render's 0.1-CPU free instance is ~1.5s of that. Kept at 12; lowering it to save a second on a free server is the wrong trade.
 
+
+## Footer (Hardik's request, 13 Dec)
+
+- "Built by Hardik Dhawan · GitHub" in `Layout`, so every page has it, including login and register. The layout became a flex column with `main` taking the free space, so the footer sits at the bottom of short pages rather than mid-screen. Measured at 320px and 1280px on login, What's on, Box office and Account: no horizontal overflow.
