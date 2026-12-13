@@ -24,6 +24,7 @@ function api(events: Event[], extra: Handlers = {}) {
   return fakeApi({
     'GET /api/auth/me': () => [200, ravi],
     'GET /api/events': () => [200, events],
+    'GET /api/admin/events/attendance': () => [200, []],
     ...extra,
   })
 }
@@ -131,6 +132,41 @@ describe('Box office', () => {
         price: '2000',
       }),
     )
+  })
+
+  it('shows how many tickets are sold and how many are in', async () => {
+    api([pycon], { 'GET /api/admin/events/attendance': () => [200, [{ event_id: 7, sold: 5, checked_in: 2 }]] })
+    renderApp('/admin')
+
+    expect(await within(await row('PyCon India 2026')).findByText('5 sold · 2 in')).toBeInTheDocument()
+  })
+
+  it('opens the guest list for an event', async () => {
+    api([pycon], {
+      'GET /api/admin/events/7/bookings': () => [200, [
+        { id: 1, holder_email: 'asha@example.com', tickets: 2, booked_at: '2027-01-10T05:00:00Z', checked_in_at: '2027-01-18T03:45:00Z' },
+        { id: 2, holder_email: 'vikram@example.com', tickets: 3, booked_at: '2027-01-11T05:00:00Z', checked_in_at: null },
+      ]],
+    })
+    renderApp('/admin')
+
+    await userEvent.click(within(await row('PyCon India 2026')).getByRole('button', { name: 'Guests' }))
+
+    const list = await screen.findByRole('region', { name: 'Guest list for PyCon India 2026' })
+    expect(list).toHaveTextContent('5 tickets · 2 checked in')
+    const asha = within(list).getByText('asha@example.com').closest('li')!
+    expect(asha).toHaveTextContent('2 tickets')
+    expect(asha).toHaveTextContent('In at Mon, 18 Jan, 9:15 AM')
+    expect(within(list).getByText('vikram@example.com').closest('li')).toHaveTextContent('Not in yet')
+  })
+
+  it('says so when nobody has booked yet', async () => {
+    api([pycon], { 'GET /api/admin/events/7/bookings': () => [200, []] })
+    renderApp('/admin')
+
+    await userEvent.click(within(await row('PyCon India 2026')).getByRole('button', { name: 'Guests' }))
+
+    expect(await screen.findByRole('region', { name: 'Guest list for PyCon India 2026' })).toHaveTextContent('No bookings yet.')
   })
 
   it('adds seats to an event', async () => {

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.auth.models import User
@@ -147,6 +147,28 @@ def check_in(db: Session, code: str, now: datetime) -> Booking:
         raise AlreadyCheckedIn(booking.checked_in_at)
     db.commit()
     return find_ticket(db, code)
+
+
+def guest_list(db: Session, event_id: int) -> list[Booking]:
+    get_event(db, event_id)  # raises EventNotFound
+    return list(db.scalars(
+        select(Booking)
+        .options(joinedload(Booking.user))
+        .where(Booking.event_id == event_id, Booking.status == BookingStatus.confirmed)
+        .order_by(Booking.booked_at, Booking.id)
+    ))
+
+
+def attendance(db: Session) -> list[dict]:
+    """Tickets sold and tickets checked in per event, in one query (events with no bookings are left out)."""
+    sold = func.sum(Booking.tickets)
+    checked_in = func.coalesce(func.sum(Booking.tickets).filter(Booking.checked_in_at.is_not(None)), 0)
+    rows = db.execute(
+        select(Booking.event_id, sold, checked_in)
+        .where(Booking.status == BookingStatus.confirmed)
+        .group_by(Booking.event_id)
+    )
+    return [{"event_id": e, "sold": s, "checked_in": c} for e, s, c in rows]
 
 
 def _raise_booking_refusal(db: Session, event_id: int, now: datetime) -> None:

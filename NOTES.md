@@ -118,3 +118,13 @@ backend/app/
 - Render added a suffix to the API's name (`boxoffice-api-dned`), so the rewrite URL had to be fixed after the first deploy.
 - Free-plan limits: the API sleeps after 15 idle minutes (first request is slow) and the database expires after 30 days.
 - A GitHub Actions cron (`keep-awake.yml`) pings `/api/health` through the site every 10 minutes, so the free API never reaches its 15-minute sleep. Free: one service always on is ~744 of Render's 750 free hours a month.
+
+## Guest list (Hardik's request, 13 Dec, on branch feature/guest-list)
+
+- `GET /api/admin/events/{id}/bookings`: the event's **confirmed** bookings, oldest first, with holder email, tickets, booked_at and checked_in_at. Cancelled bookings are left out: they aren't coming. 404 for an unknown event (reuses `get_event`), 403 for customers (reuses `require_admin`); those two tests passed straight away, so they are a plain `test:` commit, not a fake red.
+- "Holder name" is the email: users have no name field, same as check-in.
+- **Counts:** `GET /api/admin/events/attendance` is one `GROUP BY event_id` over confirmed bookings, `SUM(tickets)` for sold and `SUM(tickets) FILTER (WHERE checked_in_at IS NOT NULL)` for in. One request for the whole Box office list instead of one guest-list request per row (N+1). Events with no bookings are simply absent; the client shows `0 sold · 0 in`.
+- "In" counts tickets, not bookings: a booking for 3 that has checked in means 3 people are in, because one QR admits the whole booking.
+- Both queries sit under the `['events', …]` query key, so editing, deleting or adding seats refreshes the counts too. A check-in on another device shows up on the next refetch (window focus); no live push.
+- Logic tested first in `guestList.ts` (`attendanceLabel`, `guestTotals`), then the panel in the Box office tests: counts, the list with "In at …" / "Not in yet", and the empty state.
+- Screenshots at 1280px and 390px caught wrapping (the headings, "Add seats", the event code and the counts) after the extra column; fixed with `whitespace-nowrap`.

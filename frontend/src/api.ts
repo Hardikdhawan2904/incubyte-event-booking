@@ -34,6 +34,8 @@ export type CheckInTicket = Pick<Booking, 'ticket_code' | 'tickets' | 'status' |
   event: MyBooking['event']
 }
 
+export type Guest = Pick<Booking, 'id' | 'tickets' | 'booked_at' | 'checked_in_at'> & { holder_email: string }
+
 export type User = { id: number; email: string; is_admin: boolean }
 
 export class ApiError extends Error {
