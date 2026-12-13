@@ -141,3 +141,10 @@ backend/app/
 - **Per booking, not per user:** someone can book 10, then book again. A per-user total would need a sum over their bookings at booking time; that was not asked for.
 - **Backend:** `le=10` on `BookingRequest.tickets`, next to the existing strict `ge=1`, so 11 is a 422 like 0 or 2.5 and the seats are untouched. The UI shows Pydantic's message, "Input should be less than or equal to 10".
 - **Frontend:** the + button stops at the lower of seats left and 10. When it is 10 that stops it (more than 10 seats left), the modal says "Up to 10 tickets per booking." The limit lives in two places (schema and modal), with a comment pointing from one to the other; an endpoint to share one number would be more code than the number.
+
+## Slow first login on the live link (13 Dec)
+
+- Hardik noticed logging in on the live link was slow. Measured: the 10-minute GitHub ping had **never fired on schedule** in 10 hours (only my manual run), so the API kept falling asleep and the first login waited for a 30–60s cold start. GitHub's `schedule` is best-effort, and new, quiet repos get runs late or not at all.
+- Fixes with no new accounts: the frontend calls `wakeApi()` (a fire-and-forget `GET /api/health`) on page load, so the wake-up overlaps with typing; and the cron moved to :04, :14 etc., away from the top of the hour when GitHub's scheduler is busiest. Neither guarantees the API stays awake. That would need an outside pinger (UptimeRobot, cron-job.org) and a sign-up.
+- A warm login is still ~2s: bcrypt cost 12 on Render's 0.1-CPU free instance is ~1.5s of that. Kept at 12; lowering it to save a second on a free server is the wrong trade.
+
