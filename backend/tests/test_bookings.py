@@ -31,7 +31,7 @@ def test_booking_records_tickets_price_and_decrements_seats(client, db, user, us
     assert event.seats_available == 8
 
 
-@pytest.mark.parametrize("tickets", [0, -1, 2.5, "2", True, None])
+@pytest.mark.parametrize("tickets", [0, -1, 11, 2.5, "2", True, None])
 def test_booking_rejects_invalid_ticket_count_and_keeps_seats(client, db, user_headers, frozen_now, make_event, tickets):
     event = make_event(seats_available=10)
 
@@ -41,6 +41,19 @@ def test_booking_rejects_invalid_ticket_count_and_keeps_seats(client, db, user_h
     db.refresh(event)
     assert event.seats_available == 10
     assert db.scalar(select(Booking)) is None
+
+
+def test_booking_allows_up_to_10_tickets_at_a_time(client, db, user_headers, frozen_now, make_event):
+    event = make_event(seats_available=50)
+
+    assert book(client, user_headers, event.id, 10).status_code == 201
+
+    response = book(client, user_headers, event.id, 11)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["msg"] == "Input should be less than or equal to 10"
+    db.refresh(event)
+    assert event.seats_available == 40
 
 
 def test_booking_more_tickets_than_available_is_rejected(client, db, user_headers, frozen_now, make_event):
