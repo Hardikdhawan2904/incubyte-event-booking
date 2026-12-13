@@ -15,8 +15,8 @@ const gig: Event = {
   seats_available: 3,
 }
 
-function renderModal(onConfirm = vi.fn().mockResolvedValue(undefined), onClose = vi.fn()) {
-  render(<BookModal event={gig} onConfirm={onConfirm} onClose={onClose} />)
+function renderModal(onConfirm = vi.fn().mockResolvedValue(undefined), onClose = vi.fn(), event = gig) {
+  render(<BookModal event={event} onConfirm={onConfirm} onClose={onClose} />)
   return { onConfirm, onClose }
 }
 
@@ -50,6 +50,17 @@ describe('BookModal', () => {
 
     expect(screen.getByText('3 × ₹4,500 = ₹13,500')).toBeInTheDocument()
     expect(more()).toBeDisabled()
+  })
+
+  it('stops at 10 tickets a booking, and says so', async () => {
+    renderModal(undefined, undefined, { ...gig, seats_available: 50 })
+
+    expect(screen.queryByText(/up to 10 tickets/i)).not.toBeInTheDocument()
+    for (let i = 0; i < 9; i++) await userEvent.click(more())
+
+    expect(screen.getByText('10 × ₹4,500 = ₹45,000')).toBeInTheDocument()
+    expect(more()).toBeDisabled()
+    expect(screen.getByText('Up to 10 tickets per booking.')).toBeInTheDocument()
   })
 
   it('confirms with the chosen number of tickets', async () => {
