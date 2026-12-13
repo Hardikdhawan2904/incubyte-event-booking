@@ -13,7 +13,7 @@ const pill =
 const solid = `${pill} bg-ink text-paper hover:bg-signal`
 const outline = `${pill} border border-ink hover:bg-ink/10`
 const textButton =
-  'inline-flex min-h-11 items-center font-mono text-[13px] tracking-widest uppercase underline underline-offset-4 hover:text-signal focus-visible:outline-2 focus-visible:outline-signal'
+  'inline-flex min-h-11 items-center whitespace-nowrap font-mono text-[13px] tracking-widest uppercase underline underline-offset-4 hover:text-signal focus-visible:outline-2 focus-visible:outline-signal'
 
 type Panel =
   | { kind: 'form'; event?: Event }
@@ -67,7 +67,7 @@ export function BoxOfficeAdmin() {
         // On phones each row becomes a stacked card (no sideways scroll); a table from sm up.
         <div className="border border-ink bg-stock sm:overflow-x-auto">
           <table className="w-full text-left text-[14px] max-sm:block sm:min-w-[720px]">
-            <thead className="border-b border-ink font-mono text-[12px] tracking-widest text-ink/70 uppercase max-sm:hidden">
+            <thead className="border-b border-ink font-mono text-[12px] tracking-widest whitespace-nowrap text-ink/70 uppercase max-sm:hidden">
               <tr>
                 <th className="p-3 font-normal">Code</th>
                 <th className="p-3 font-normal">Event</th>
@@ -103,7 +103,7 @@ function EventRow({ event, sold, panel, setPanel }: { event: Event; sold: string
   return (
     <>
       <tr className="border-b border-dashed border-ink/40 align-top last:border-b-0 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4 max-sm:gap-y-1 max-sm:p-4">
-        <td className="p-3 font-mono text-[13px] max-sm:p-0">{event.code}</td>
+        <td className="p-3 font-mono text-[13px] whitespace-nowrap max-sm:p-0">{event.code}</td>
         <td className="p-3 max-sm:order-first max-sm:col-span-2 max-sm:p-0">
           <p className="font-semibold">{event.name}</p>
           <p className="text-ink/70">{event.venue}</p>
@@ -117,7 +117,7 @@ function EventRow({ event, sold, panel, setPanel }: { event: Event; sold: string
           <MobileLabel>Seats left</MobileLabel>
           {event.seats_available}
         </td>
-        <td className="p-3 text-right font-mono max-sm:p-0 max-sm:text-left sm:whitespace-nowrap">
+        <td className="p-3 text-right font-mono whitespace-nowrap max-sm:col-span-2 max-sm:p-0 max-sm:text-left">
           <MobileLabel>Sold</MobileLabel>
           {sold}
         </td>
