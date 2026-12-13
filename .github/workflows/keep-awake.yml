@@ -3,7 +3,8 @@ name: keep live demo awake
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    # Off round minutes: GitHub's scheduler is busiest at the top of the hour and delays or drops runs then.
+    - cron: "4,14,24,34,44,54 * * * *"
   workflow_dispatch:
 
 permissions: {}
