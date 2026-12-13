@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import CurrentUser, require_admin
 from app.bookings import service
 from app.bookings.schemas import (
+    AttendanceOut,
     BookingOut,
     BookingRequest,
     EventSummary,
@@ -58,3 +59,8 @@ def check_in_ticket(code: str, db: DbSession, now: Now):
 @router.get("/admin/events/{event_id}/bookings", response_model=list[GuestOut], dependencies=[Depends(require_admin)])
 def event_guest_list(event_id: int, db: DbSession):
     return service.guest_list(db, event_id)
+
+
+@router.get("/admin/events/attendance", response_model=list[AttendanceOut], dependencies=[Depends(require_admin)])
+def event_attendance(db: DbSession):
+    return service.attendance(db)

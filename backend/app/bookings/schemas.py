@@ -62,3 +62,9 @@ class GuestOut(BaseModel):
     tickets: int
     booked_at: UtcDatetime
     checked_in_at: UtcDatetime | None
+
+
+class AttendanceOut(BaseModel):
+    event_id: int
+    sold: int
+    checked_in: int
