@@ -52,3 +52,13 @@ class TicketCheckInOut(BaseModel):
     status: BookingStatus
     checked_in_at: UtcDatetime | None
     event: EventSummary
+
+
+class GuestOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    holder_email: str = Field(validation_alias=AliasPath("user", "email"))
+    tickets: int
+    booked_at: UtcDatetime
+    checked_in_at: UtcDatetime | None

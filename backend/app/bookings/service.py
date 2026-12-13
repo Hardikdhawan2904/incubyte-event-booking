@@ -149,6 +149,16 @@ def check_in(db: Session, code: str, now: datetime) -> Booking:
     return find_ticket(db, code)
 
 
+def guest_list(db: Session, event_id: int) -> list[Booking]:
+    get_event(db, event_id)  # raises EventNotFound
+    return list(db.scalars(
+        select(Booking)
+        .options(joinedload(Booking.user))
+        .where(Booking.event_id == event_id, Booking.status == BookingStatus.confirmed)
+        .order_by(Booking.booked_at, Booking.id)
+    ))
+
+
 def _raise_booking_refusal(db: Session, event_id: int, now: datetime) -> None:
     """The UPDATE matched nothing; read the event only to explain why."""
     event = get_event(db, event_id)  # raises EventNotFound
