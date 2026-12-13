@@ -108,7 +108,9 @@ function EventRow({ event, sold, panel, setPanel }: { event: Event; sold: string
           <p className="font-semibold">{event.name}</p>
           <p className="text-ink/70">{event.venue}</p>
         </td>
-        <td className="p-3 font-mono text-[13px] max-sm:p-0 sm:whitespace-nowrap">{formatEventDate(event.starts_at)}</td>
+        <td className="p-3 font-mono text-[13px] max-sm:p-0 sm:whitespace-nowrap">
+          <WhenNoSplit iso={event.starts_at} />
+        </td>
         <td className="p-3 text-right font-mono max-sm:p-0 max-sm:text-left">
           <MobileLabel>Price</MobileLabel>
           {formatRupees(event.price)}
@@ -122,7 +124,7 @@ function EventRow({ event, sold, panel, setPanel }: { event: Event; sold: string
           {sold}
         </td>
         <td className="p-3 max-sm:col-span-2 max-sm:p-0">
-          <div className="flex justify-end gap-4 max-sm:justify-start">
+          <div className="flex flex-wrap justify-end gap-x-4 gap-y-2 max-sm:justify-start">
             <button type="button" onClick={() => setPanel({ kind: 'guests', id: event.id })} className={textButton}>
               Guests
             </button>
@@ -195,6 +197,18 @@ function GuestList({ event, onDone }: { event: Event; onDone: () => void }) {
         </button>
       </div>
     </section>
+  )
+}
+
+/** The date may wrap on a phone, but "8:00 PM" stays together. */
+function WhenNoSplit({ iso }: { iso: string }) {
+  const when = formatEventDate(iso)
+  const time = when.lastIndexOf(', ') + 2
+  return (
+    <>
+      {when.slice(0, time)}
+      <span className="whitespace-nowrap">{when.slice(time)}</span>
+    </>
   )
 }
 
