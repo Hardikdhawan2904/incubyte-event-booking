@@ -8,9 +8,12 @@ from app.core.types import UtcDatetime
 from app.events.models import Category
 
 
+MAX_TICKETS_PER_BOOKING = 10
+
+
 class BookingRequest(BaseModel):
     # strict: 2.5, "2" and true are rejected instead of coerced
-    tickets: Annotated[int, Field(strict=True, ge=1)]
+    tickets: Annotated[int, Field(strict=True, ge=1, le=MAX_TICKETS_PER_BOOKING)]
 
 
 class BookingOut(BaseModel):
