@@ -123,8 +123,15 @@ backend/app/
 
 - `GET /api/admin/events/{id}/bookings`: the event's **confirmed** bookings, oldest first, with holder email, tickets, booked_at and checked_in_at. Cancelled bookings are left out: they aren't coming. 404 for an unknown event (reuses `get_event`), 403 for customers (reuses `require_admin`); those two tests passed straight away, so they are a plain `test:` commit, not a fake red.
 - "Holder name" is the email: users have no name field, same as check-in.
-- **Counts:** `GET /api/admin/events/attendance` is one `GROUP BY event_id` over confirmed bookings, `SUM(tickets)` for sold and `SUM(tickets) FILTER (WHERE checked_in_at IS NOT NULL)` for in. One request for the whole Box office list instead of one guest-list request per row (N+1). Events with no bookings are simply absent; the client shows `0 sold · 0 in`.
+- **Counts:** `GET /api/admin/events/attendance` is one `GROUP BY event_id` over confirmed bookings, `SUM(tickets)` for sold and `SUM(tickets) FILTER (WHERE checked_in_at IS NOT NULL)` for in. One request for the whole Box office list instead of one guest-list request per row (N+1). Events with no bookings are simply absent; the client shows `0 · 0 in`.
 - "In" counts tickets, not bookings: a booking for 3 that has checked in means 3 people are in, because one QR admits the whole booking.
 - Both queries sit under the `['events', …]` query key, so editing, deleting or adding seats refreshes the counts too. A check-in on another device shows up on the next refetch (window focus); no live push.
 - Logic tested first in `guestList.ts` (`attendanceLabel`, `guestTotals`), then the panel in the Box office tests: counts, the list with "In at …" / "Not in yet", and the empty state.
 - Screenshots at 1280px and 390px caught wrapping (the headings, "Add seats", the event code and the counts) after the extra column; fixed with `whitespace-nowrap`.
+
+## Narrow-phone polish (Hardik's list, 13 Dec)
+
+- **Header at 320px:** for admins the four header items were 20px too wide, so the avatar was cut off. Below 360px only, the nav gaps go from 12px to 6–8px and the link letter-spacing goes from wider to tight. Measured with Playwright: the avatar's right edge now sits exactly on the 16px page margin at 320px, and widths from 360px up are unchanged.
+- **Sold column:** the phone label already says "Sold", so the value is now "6 · 1 in", not "SOLD 6 sold · 1 in". On desktop the column heading reads "Sold" in the same way. `attendanceLabel` test changed first (red), then the code.
+- **Dates:** a phone may wrap the date, but "8:00 PM" stays on one line (`whitespace-nowrap` span around the time). This is done in the Box office cell only, so `formatEventDate` and its tests are untouched.
+- The 320px screenshot also showed "Delete" clipped at the card edge (this was there before), so the row actions now wrap.

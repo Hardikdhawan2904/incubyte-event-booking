@@ -24,7 +24,7 @@ history shows a failing test (`(red)`) before each piece of behaviour (`(green)`
   - Each valid ticket shows a QR code and its ticket code, to show at the door.
 - **Box office (admin):** add, edit (seats excluded on purpose, see NOTES.md) and delete events, and add seats.
   - An event that people hold tickets for can't be deleted.
-  - Each event shows "N sold · M in" (tickets sold, tickets checked in), from one grouped query for the whole list.
+  - Each event shows a Sold count, "N · M in" (tickets sold, tickets checked in), from one grouped query for the whole list.
   - **Guests** opens the event's guest list: each confirmed booking's email, ticket count and whether it's in yet, with totals, or "No bookings yet."
 - **Check-in at the door (admin):** scanning a ticket's QR opens its check-in page, or the code can be typed into Box office.
   - The page says whether the ticket is valid, already checked in (and when), cancelled or invalid.
