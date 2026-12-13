@@ -16,7 +16,7 @@ history shows a failing test (`(red)`) before each piece of behaviour (`(green)`
 - **What's on:** upcoming events as tickets.
   - Search by name or venue; filter by category, date (this week or month) and price.
   - Filters live in the URL, so Back works and links can be shared.
-- **Booking:** pick a ticket count and see the total before confirming.
+- **Booking:** pick a ticket count (1 to 10 per booking) and see the total before confirming.
   - Seats are taken with one atomic SQL update, so two people can't buy the last seat.
   - Sold-out and started events can't be booked.
 - **Your tickets:** every booking, soonest event first.
@@ -84,8 +84,8 @@ npm run dev
 ## Tests
 
 ```bash
-cd backend && pytest --cov=app      # 144 tests, 99% coverage
-cd frontend && npm test             # 105 tests
+cd backend && pytest --cov=app      # 146 tests, 99% coverage
+cd frontend && npm test             # 106 tests
 cd frontend && npm run e2e          # Playwright: book and cancel; book and check in (needs the API running and seeded;
                                     # first time: npx playwright install chromium)
 ```
@@ -105,7 +105,7 @@ GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) ru
 | POST | `/api/events` | admin |
 | PUT / DELETE | `/api/events/{id}` | admin |
 | POST | `/api/events/{id}/add-seats` | admin |
-| POST | `/api/events/{id}/book` | logged in |
+| POST | `/api/events/{id}/book` | logged in (1 to 10 tickets) |
 | GET | `/api/bookings/me` | logged in |
 | POST | `/api/bookings/{id}/cancel` | the booking's owner |
 | GET | `/api/admin/check-in/{code}` | admin |

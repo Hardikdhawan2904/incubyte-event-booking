@@ -135,3 +135,9 @@ backend/app/
 - **Sold column:** the phone label already says "Sold", so the value is now "6 · 1 in", not "SOLD 6 sold · 1 in". On desktop the column heading reads "Sold" in the same way. `attendanceLabel` test changed first (red), then the code.
 - **Dates:** a phone may wrap the date, but "8:00 PM" stays on one line (`whitespace-nowrap` span around the time). This is done in the Box office cell only, so `formatEventDate` and its tests are untouched.
 - The 320px screenshot also showed "Delete" clipped at the card edge (this was there before), so the row actions now wrap.
+
+## 10 tickets per booking (Hardik's rule, 13 Dec)
+
+- **Per booking, not per user:** someone can book 10, then book again. A per-user total would need a sum over their bookings at booking time; that was not asked for.
+- **Backend:** `le=10` on `BookingRequest.tickets`, next to the existing strict `ge=1`, so 11 is a 422 like 0 or 2.5 and the seats are untouched. The UI shows Pydantic's message, "Input should be less than or equal to 10".
+- **Frontend:** the + button stops at the lower of seats left and 10. When it is 10 that stops it (more than 10 seats left), the modal says "Up to 10 tickets per booking." The limit lives in two places (schema and modal), with a comment pointing from one to the other; an endpoint to share one number would be more code than the number.
