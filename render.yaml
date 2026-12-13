@@ -40,7 +40,7 @@ services:
       # Same-origin /api, as in dev (Vite proxy) and Docker (nginx): no CORS needed.
       - type: rewrite
         source: /api/*
-        destination: https://boxoffice-api.onrender.com/api/*
+        destination: https://boxoffice-api-dned.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /index.html
