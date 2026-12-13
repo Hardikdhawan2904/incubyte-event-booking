@@ -1,4 +1,4 @@
-export type TicketState = 'available' | 'few-left' | 'sold-out' | 'started'
+type TicketState = 'available' | 'few-left' | 'sold-out' | 'started'
 
 const FEW_LEFT = 10
 

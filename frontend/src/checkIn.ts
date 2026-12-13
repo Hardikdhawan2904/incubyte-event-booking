@@ -1,4 +1,4 @@
-export type CheckInState = 'valid' | 'used' | 'cancelled'
+type CheckInState = 'valid' | 'used' | 'cancelled'
 
 /** The link a ticket's QR code holds: scanning it opens the admin check-in page. */
 export function checkInUrl(origin: string, code: string): string {
