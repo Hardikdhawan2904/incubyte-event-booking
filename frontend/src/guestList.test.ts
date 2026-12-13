@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { attendanceLabel, guestTotals } from './guestList'
 
 describe('attendanceLabel', () => {
-  it('says how many tickets were sold and how many are in', () => {
-    expect(attendanceLabel([{ event_id: 7, sold: 5, checked_in: 2 }], 7)).toBe('5 sold · 2 in')
+  it('gives tickets sold and tickets in, with no second "sold" under the Sold label', () => {
+    expect(attendanceLabel([{ event_id: 7, sold: 5, checked_in: 2 }], 7)).toBe('5 · 2 in')
   })
 
-  it('reads 0 sold · 0 in for an event with no bookings', () => {
-    expect(attendanceLabel([{ event_id: 7, sold: 5, checked_in: 2 }], 8)).toBe('0 sold · 0 in')
+  it('reads 0 · 0 in for an event with no bookings', () => {
+    expect(attendanceLabel([{ event_id: 7, sold: 5, checked_in: 2 }], 8)).toBe('0 · 0 in')
   })
 })
 

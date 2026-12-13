@@ -138,7 +138,7 @@ describe('Box office', () => {
     api([pycon], { 'GET /api/admin/events/attendance': () => [200, [{ event_id: 7, sold: 5, checked_in: 2 }]] })
     renderApp('/admin')
 
-    expect(await within(await row('PyCon India 2026')).findByText('5 sold · 2 in')).toBeInTheDocument()
+    expect(await within(await row('PyCon India 2026')).findByText('5 · 2 in')).toBeInTheDocument()
   })
 
   it('opens the guest list for an event', async () => {
