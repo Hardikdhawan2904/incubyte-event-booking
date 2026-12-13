@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { api, type Category, type Event } from '../api'
+import { api, type Category, type Event, type Guest } from '../api'
 import { codeFromInput } from '../checkIn'
 import { fieldClass } from '../components/PasswordField'
 import { formatEventDate, formatRupees, fromIstInput, toIstInput } from '../format'
+import { attendanceLabel, guestTotals, type Attendance } from '../guestList'
 
 const CATEGORIES: Category[] = ['concert', 'conference', 'sports', 'theatre']
 const pill =
@@ -14,10 +15,18 @@ const outline = `${pill} border border-ink hover:bg-ink/10`
 const textButton =
   'inline-flex min-h-11 items-center font-mono text-[13px] tracking-widest uppercase underline underline-offset-4 hover:text-signal focus-visible:outline-2 focus-visible:outline-signal'
 
-type Panel = { kind: 'form'; event?: Event } | { kind: 'seats'; id: number } | { kind: 'delete'; id: number } | null
+type Panel =
+  | { kind: 'form'; event?: Event }
+  | { kind: 'seats' | 'delete' | 'guests'; id: number }
+  | null
 
 export function BoxOfficeAdmin() {
   const events = useQuery({ queryKey: ['events', '/api/events'], queryFn: () => api<Event[]>('/api/events') })
+  // Under the 'events' key, so any change to events (or a check-in elsewhere, on refetch) refreshes the counts too.
+  const attendance = useQuery({
+    queryKey: ['events', '/api/admin/events/attendance'],
+    queryFn: () => api<Attendance[]>('/api/admin/events/attendance'),
+  })
   const [panel, setPanel] = useState<Panel>(null)
   const close = () => setPanel(null)
 
@@ -65,12 +74,19 @@ export function BoxOfficeAdmin() {
                 <th className="p-3 font-normal">Starts</th>
                 <th className="p-3 text-right font-normal">Price</th>
                 <th className="p-3 text-right font-normal">Seats left</th>
+                <th className="p-3 text-right font-normal">Sold</th>
                 <th className="p-3 font-normal"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody className="max-sm:block">
               {events.data.map((event) => (
-                <EventRow key={event.id} event={event} panel={panel} setPanel={setPanel} />
+                <EventRow
+                  key={event.id}
+                  event={event}
+                  sold={attendance.isSuccess ? attendanceLabel(attendance.data, event.id) : '–'}
+                  panel={panel}
+                  setPanel={setPanel}
+                />
               ))}
             </tbody>
           </table>
@@ -80,7 +96,7 @@ export function BoxOfficeAdmin() {
   )
 }
 
-function EventRow({ event, panel, setPanel }: { event: Event; panel: Panel; setPanel: (p: Panel) => void }) {
+function EventRow({ event, sold, panel, setPanel }: { event: Event; sold: string; panel: Panel; setPanel: (p: Panel) => void }) {
   const open =
     panel?.kind === 'form' ? (panel.event?.id === event.id ? 'edit' : null) : panel && panel.id === event.id ? panel.kind : null
 
@@ -101,8 +117,15 @@ function EventRow({ event, panel, setPanel }: { event: Event; panel: Panel; setP
           <MobileLabel>Seats left</MobileLabel>
           {event.seats_available}
         </td>
+        <td className="p-3 text-right font-mono max-sm:p-0 max-sm:text-left sm:whitespace-nowrap">
+          <MobileLabel>Sold</MobileLabel>
+          {sold}
+        </td>
         <td className="p-3 max-sm:col-span-2 max-sm:p-0">
           <div className="flex justify-end gap-4 max-sm:justify-start">
+            <button type="button" onClick={() => setPanel({ kind: 'guests', id: event.id })} className={textButton}>
+              Guests
+            </button>
             <button type="button" onClick={() => setPanel({ kind: 'form', event })} className={textButton}>
               Edit
             </button>
@@ -117,14 +140,61 @@ function EventRow({ event, panel, setPanel }: { event: Event; panel: Panel; setP
       </tr>
       {open && (
         <tr className="border-b border-dashed border-ink/40 bg-paper max-sm:block">
-          <td colSpan={6} className="p-3 max-sm:block">
+          <td colSpan={7} className="p-3 max-sm:block">
             {open === 'edit' && <EventForm event={event} onDone={() => setPanel(null)} />}
             {open === 'seats' && <AddSeats event={event} onDone={() => setPanel(null)} />}
             {open === 'delete' && <ConfirmDelete event={event} onDone={() => setPanel(null)} />}
+            {open === 'guests' && <GuestList event={event} onDone={() => setPanel(null)} />}
           </td>
         </tr>
       )}
     </>
+  )
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+function GuestList({ event, onDone }: { event: Event; onDone: () => void }) {
+  const guests = useQuery({
+    queryKey: ['events', 'guests', event.id],
+    queryFn: () => api<Guest[]>(`/api/admin/events/${event.id}/bookings`),
+  })
+  const totals = guests.isSuccess ? guestTotals(guests.data) : null
+
+  return (
+    <section aria-label={`Guest list for ${event.name}`} className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-display text-xl font-bold">Guest list</h2>
+        {totals && guests.data!.length > 0 && (
+          <p className="font-mono text-[13px] text-ink/70">
+            {plural(totals.tickets, 'ticket')} · {totals.checkedIn} checked in
+          </p>
+        )}
+      </div>
+      {guests.isPending && <p aria-busy="true" className="font-mono text-[13px] text-ink/70">Loading guests…</p>}
+      {guests.isError && <p role="alert" className="text-signal">Couldn't load the guest list.</p>}
+      {guests.isSuccess && guests.data.length === 0 && <p className="text-ink/70">No bookings yet.</p>}
+      {guests.isSuccess && guests.data.length > 0 && (
+        <ul className="flex flex-col">
+          {guests.data.map((guest) => (
+            <li key={guest.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-dashed border-ink/40 py-2">
+              <span className="break-all">{guest.holder_email}</span>
+              <span className="flex gap-4 font-mono text-[13px]">
+                <span>{plural(guest.tickets, 'ticket')}</span>
+                <span className={guest.checked_in_at ? 'text-sports' : 'text-ink/70'}>
+                  {guest.checked_in_at ? `In at ${formatEventDate(guest.checked_in_at)}` : 'Not in yet'}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div>
+        <button type="button" onClick={onDone} className={outline}>
+          Close
+        </button>
+      </div>
+    </section>
   )
 }
 
