@@ -11,7 +11,7 @@ export function Layout() {
   const { token, user } = useAuth()
 
   return (
-    <div className="min-h-screen">
+    <div className="flex min-h-screen flex-col">
       <header className="border-b border-ink">
         <div className="mx-auto flex max-w-6xl items-center gap-x-3 px-4 py-3 max-[360px]:gap-x-2 sm:gap-x-6 sm:px-6 sm:py-4">
           <NavLink to="/" className="mr-auto font-display text-xl font-extrabold sm:text-2xl tracking-tight uppercase [font-stretch:75%]">
@@ -37,9 +37,18 @@ export function Layout() {
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
         <Outlet />
       </main>
+      <footer className="mx-auto w-full max-w-6xl px-4 pb-6 font-mono text-[12px] text-ink/60 sm:px-6">
+        Built by Hardik Dhawan ·{' '}
+        <a
+          href="https://github.com/Hardikdhawan2904/incubyte-event-booking"
+          className="underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-signal"
+        >
+          GitHub
+        </a>
+      </footer>
     </div>
   )
 }
