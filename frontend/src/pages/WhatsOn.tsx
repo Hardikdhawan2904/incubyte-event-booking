@@ -178,19 +178,22 @@ type Chip = { value: string; label: string }
 
 function ChipRow({ label, chips, current, onPick }: { label: string; chips: readonly Chip[]; current: string; onPick: (value: string) => void }) {
   return (
-    <div role="group" aria-label={label} className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-      <span className="w-20 shrink-0 font-mono text-[13px] tracking-widest text-ink/60 uppercase">{label}</span>
-      {chips.map((chip) => (
-        <button
-          key={chip.value}
-          type="button"
-          aria-pressed={current === chip.value}
-          onClick={() => onPick(chip.value)}
-          className="shrink-0 rounded-full border border-ink px-4 py-1 text-[13px] hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal aria-pressed:bg-ink aria-pressed:text-paper"
-        >
-          {chip.label}
-        </button>
-      ))}
+    // The label stays outside the row that scrolls sideways on phones, so it never slides away.
+    <div role="group" aria-label={label} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+      <span className="font-mono text-[13px] tracking-widest text-ink/60 uppercase sm:w-20 sm:shrink-0">{label}</span>
+      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+        {chips.map((chip) => (
+          <button
+            key={chip.value}
+            type="button"
+            aria-pressed={current === chip.value}
+            onClick={() => onPick(chip.value)}
+            className="shrink-0 rounded-full border border-ink px-4 py-1 text-[13px] hover:bg-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal aria-pressed:bg-ink aria-pressed:text-paper"
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
