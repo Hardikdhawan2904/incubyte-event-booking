@@ -215,6 +215,28 @@ def hide_other_transcript_reads(records: list[dict]) -> list[dict]:
     return records
 
 
+SIGN_IN_NOTE = "[screenshot removed: Google's sign-in page, showing the Google accounts on this computer]"
+
+
+def without_images(value):
+    if isinstance(value, dict):
+        return {"type": "text", "text": SIGN_IN_NOTE} if value.get("type") == "image" else {k: without_images(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [without_images(v) for v in value]
+    return value
+
+
+def drop_sign_in_screenshots(records: list[dict]) -> list[dict]:
+    """Browser screenshots taken while signing up to Render with Google show the account chooser:
+    other people's names and email addresses, which text redaction cannot reach inside an image."""
+    for r in records:
+        if r.get("type") == "user" and "accounts.google.com" in json.dumps(r.get("message", {})):
+            r["message"] = without_images(r["message"])
+            if "toolUseResult" in r:
+                r["toolUseResult"] = without_images(r["toolUseResult"])
+    return records
+
+
 def write(records: list[dict], name: str, personal_plans: bool = False) -> None:
     out = REPO / "prompts" / name
     with out.open("w", encoding="utf-8", newline="\n") as f:
@@ -226,5 +248,5 @@ def write(records: list[dict], name: str, personal_plans: bool = False) -> None:
 
 if __name__ == "__main__":
     for path in sorted(project_dir(REPO).glob("*.jsonl")):
-        write(hide_other_transcript_reads(read(path)), f"incubyte-session-{path.stem[:8]}.jsonl")
+        write(drop_sign_in_screenshots(hide_other_transcript_reads(read(path))), f"incubyte-session-{path.stem[:8]}.jsonl")
     write(other_session_turns(read(OTHER_SESSION)), "other-session-incubyte-turns-only.jsonl", personal_plans=True)
