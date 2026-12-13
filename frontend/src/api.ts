@@ -86,3 +86,8 @@ async function errorMessage(response: Response): Promise<string> {
   if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg).replace(/^Value error, /, '')
   return 'Something went wrong. Please try again.'
 }
+
+/** Render's free API sleeps when idle; ping it on page load so it wakes while the visitor is still typing. */
+export function wakeApi() {
+  fetch('/api/health').catch(() => {})
+}
