@@ -51,3 +51,17 @@ def test_guest_list_leaves_out_cancelled_bookings_and_other_events(
 
 def test_an_event_with_no_bookings_has_an_empty_guest_list(client, admin_headers, make_event):
     assert guest_list(client, admin_headers, make_event().id).json() == []
+
+
+def test_guest_list_of_an_unknown_event_is_404(client, admin_headers):
+    response = guest_list(client, admin_headers, 999_999)
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Event not found"
+
+
+def test_only_admins_see_a_guest_list(client, user_headers, make_event):
+    event = make_event()
+
+    assert guest_list(client, user_headers, event.id).status_code == 403
+    assert guest_list(client, {}, event.id).status_code == 401
