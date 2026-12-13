@@ -1,9 +1,9 @@
 export type Attendance = { event_id: number; sold: number; checked_in: number }
 
-/** "N sold · M in" for one event; events with no bookings are absent from the API's list. */
+/** "N · M in" (tickets sold, tickets in) under the Sold label; events with no bookings are absent from the API's list. */
 export function attendanceLabel(rows: readonly Attendance[], eventId: number): string {
   const row = rows.find((r) => r.event_id === eventId)
-  return `${row?.sold ?? 0} sold · ${row?.checked_in ?? 0} in`
+  return `${row?.sold ?? 0} · ${row?.checked_in ?? 0} in`
 }
 
 /** Tickets on the guest list, and how many of them are already through the door. */
