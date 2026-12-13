@@ -1,8 +1,8 @@
-Test report, generated 2026-12-12 19:33 UTC at commit f3b42f4
+Test report, generated 2026-12-13 00:28 UTC at commit a57fb21
 
 == Backend: pytest + coverage (cd backend && pytest --cov=app --cov-report=term-missing) ==
-........................................................................ [ 54%]
-.............................................................            [100%]
+........................................................................ [ 52%]
+.................................................................        [100%]
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.13.1-final-0 _______________
 
@@ -22,7 +22,7 @@ app\bookings\schemas.py       38      0   100%
 app\bookings\service.py       85      0   100%
 app\core\__init__.py           0      0   100%
 app\core\clock.py              5      1    80%   9
-app\core\config.py            14      0   100%
+app\core\config.py            22      0   100%
 app\core\db.py                11      2    82%   18-19
 app\core\security.py          18      0   100%
 app\core\types.py              4      0   100%
@@ -35,99 +35,99 @@ app\events\service.py         76      1    99%   115
 app\main.py                   20      0   100%
 app\seed.py                   34      0   100%
 --------------------------------------------------------
-TOTAL                        598      5    99%
-133 passed in 14.82s
+TOTAL                        606      5    99%
+137 passed in 13.99s
 
 == Frontend: Vitest (cd frontend && npm test) ==
 
  RUN  v5.1.2 <repo>/frontend
 
- ✓ src/components/BookModal.test.tsx > BookModal > starts at one ticket with the live total and an honest button label 437ms
- ✓ src/components/BookModal.test.tsx > BookModal > updates the total as tickets are added 150ms
- ✓ src/components/BookModal.test.tsx > BookModal > cannot go above the seats left 181ms
- ✓ src/components/BookModal.test.tsx > BookModal > confirms with the chosen number of tickets 156ms
- ✓ src/auth.test.tsx > auth flow > sends a logged-out visitor to log in, remembering where they were going 524ms
- ✓ src/components/BookModal.test.tsx > BookModal > shows why the API refused, and lets the user try again 105ms
- ✓ src/components/BookModal.test.tsx > BookModal > closes on Escape 51ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > shows a QR code for check-in and the ticket code as text 564ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > shows a checked-in ticket as used, with no QR code and no cancel 74ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > lists events with code, time in IST, price and seats left 233ms
- ✓ src/pages/Account.test.tsx > Account settings > shows the email and role 607ms
- ✓ src/pages/CheckIn.test.tsx > Check-in page > shows a valid ticket and checks it in 691ms
- ✓ src/pages/CheckIn.test.tsx > Check-in page > says a used ticket is already checked in, and when 89ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > shows no QR code for a cancelled booking 52ms
+ ✓ src/components/BookModal.test.tsx > BookModal > starts at one ticket with the live total and an honest button label 360ms
+ ✓ src/components/BookModal.test.tsx > BookModal > updates the total as tickets are added 118ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > lists events with code, time in IST, price and seats left 176ms
+ ✓ src/auth.test.tsx > auth flow > sends a logged-out visitor to log in, remembering where they were going 353ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > shows a QR code for check-in and the ticket code as text 398ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > shows a checked-in ticket as used, with no QR code and no cancel 53ms
+ ✓ src/pages/Account.test.tsx > Account settings > shows the email and role 418ms
+ ✓ src/components/BookModal.test.tsx > BookModal > cannot go above the seats left 221ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > lists upcoming events as tickets 480ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > shows no QR code for a cancelled booking 44ms
  ✓ src/pages/YourTickets.test.tsx > Your tickets > shows each booking with date, event, venue, tickets and total 47ms
- ✓ src/pages/WhatsOn.test.tsx > What's on > lists upcoming events as tickets 704ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > marks cancelled bookings and offers no cancel 54ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > offers no cancel once the event has started 50ms
- ✓ src/pages/CheckIn.test.tsx > Check-in page > refuses a cancelled ticket 89ms
- ✓ src/pages/CheckIn.test.tsx > Check-in page > says an unknown code is not a ticket 115ms
- ✓ src/pages/WhatsOn.test.tsx > What's on > filters by category through the URL 339ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > cancels after saying exactly what happens, then shows it cancelled 270ms
- ✓ src/pages/CheckIn.test.tsx > Check-in page > shows the API message if someone else checked it in first 153ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > keeps the tickets when the visitor backs out 183ms
- ✓ src/auth.test.tsx > auth flow > returns to that exact place after logging in 815ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > shows the API error if cancelling fails 156ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > points to what is on when there are no tickets yet 46ms
- ✓ src/pages/WhatsOn.test.tsx > What's on > searches by name as you type, after a short pause 497ms
- ✓ src/pages/WhatsOn.test.tsx > What's on > says so in plain words when nothing matches 36ms
- ✓ src/pages/Account.test.tsx > Account settings > changes the password and says so 979ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > says so and offers a retry when tickets cannot load 96ms
- ✓ src/pages/YourTickets.test.tsx > Your tickets > lists upcoming events soonest first, then past ones most recent first 113ms
- ✓ src/auth.test.tsx > auth flow > ignores a next= that points to another site 684ms
- ✓ src/pages/WhatsOn.test.tsx > What's on > books tickets, confirms with a toast and shows the seat count drop 495ms
- ✓ src/pages/WhatsOn.test.tsx > What's on > opens the book modal straight from a ?book= link 91ms
- ✓ src/pages/CheckIn.test.tsx > Box office check-in box > opens the check-in page for a typed code or a pasted link 1206ms
- ✓ src/pages/WhatsOn.test.tsx > What's on > offers a retry when events fail to load 282ms
- ✓ src/pages/Account.test.tsx > Account settings > shows the API error when the current password is wrong, and stays logged in 961ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > adds an event, reading the time as IST 2282ms
- ✓ src/auth.test.tsx > auth flow > shows the API error when the credentials are wrong 752ms
- ✓ src/auth.test.tsx > auth flow > logs out from the account menu and forgets the token 375ms
- ✓ src/pages/Account.test.tsx > Account settings > does not send a new password that fails the rules or the confirmation 1008ms
- ✓ src/auth.test.tsx > auth flow > shows who is logged in and links to account settings from the menu 347ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > shows the API error when the code is taken, keeping the form 1632ms
- ✓ src/auth.test.tsx > registering > creates the account when the password is strong and confirmed 978ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > edits an event without sending seats 506ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > adds seats to an event 477ms
- ✓ src/auth.test.tsx > registering > does not send a weak password and says what is missing 870ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > deletes only after confirming 280ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > explains why an event with bookings cannot be deleted 219ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > opens Edit under its own row and puts focus in the form 187ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > puts focus in the New event form 160ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > links every form label to its field explicitly 130ms
- ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > sends non-admins back to What’s on 51ms
- ✓ src/auth.test.tsx > registering > does not send when the two passwords differ 953ms
- ✓ src/auth.test.tsx > registering > ticks off each rule as it is met 184ms
- ✓ src/auth.test.tsx > registering > shows and hides the password with the eye button 216ms
- ✓ src/components/TicketCard.test.tsx > TicketCard > shows the name, venue, IST date and the single ticket price, but not the internal code 427ms
- ✓ src/components/TicketCard.test.tsx > TicketCard > calls onBook with the event when Book is pressed 118ms
- ✓ src/components/TicketCard.test.tsx > TicketCard > flags few seats left 14ms
- ✓ src/components/TicketCard.test.tsx > TicketCard > stamps sold-out events and disables booking 21ms
- ✓ src/components/TicketCard.test.tsx > TicketCard > disables booking once the event has started 22ms
- ✓ src/api.test.ts > api > returns parsed JSON on success 22ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > marks cancelled bookings and offers no cancel 40ms
+ ✓ src/components/BookModal.test.tsx > BookModal > confirms with the chosen number of tickets 159ms
+ ✓ src/pages/CheckIn.test.tsx > Check-in page > shows a valid ticket and checks it in 594ms
+ ✓ src/pages/CheckIn.test.tsx > Check-in page > says a used ticket is already checked in, and when 92ms
+ ✓ src/components/BookModal.test.tsx > BookModal > shows why the API refused, and lets the user try again 90ms
+ ✓ src/components/BookModal.test.tsx > BookModal > closes on Escape 33ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > offers no cancel once the event has started 56ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > filters by category through the URL 283ms
+ ✓ src/pages/CheckIn.test.tsx > Check-in page > refuses a cancelled ticket 97ms
+ ✓ src/pages/CheckIn.test.tsx > Check-in page > says an unknown code is not a ticket 111ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > cancels after saying exactly what happens, then shows it cancelled 283ms
+ ✓ src/pages/CheckIn.test.tsx > Check-in page > shows the API message if someone else checked it in first 138ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > keeps the tickets when the visitor backs out 181ms
+ ✓ src/auth.test.tsx > auth flow > returns to that exact place after logging in 875ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > shows the API error if cancelling fails 199ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > searches by name as you type, after a short pause 545ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > says so in plain words when nothing matches 29ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > points to what is on when there are no tickets yet 56ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > says so and offers a retry when tickets cannot load 94ms
+ ✓ src/pages/YourTickets.test.tsx > Your tickets > lists upcoming events soonest first, then past ones most recent first 56ms
+ ✓ src/pages/Account.test.tsx > Account settings > changes the password and says so 989ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > books tickets, confirms with a toast and shows the seat count drop 375ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > opens the book modal straight from a ?book= link 57ms
+ ✓ src/pages/WhatsOn.test.tsx > What's on > offers a retry when events fail to load 158ms
+ ✓ src/auth.test.tsx > auth flow > ignores a next= that points to another site 664ms
+ ✓ src/pages/CheckIn.test.tsx > Box office check-in box > opens the check-in page for a typed code or a pasted link 1072ms
+ ✓ src/pages/Account.test.tsx > Account settings > shows the API error when the current password is wrong, and stays logged in 738ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > adds an event, reading the time as IST 2087ms
+ ✓ src/auth.test.tsx > auth flow > shows the API error when the credentials are wrong 640ms
+ ✓ src/auth.test.tsx > auth flow > logs out from the account menu and forgets the token 209ms
+ ✓ src/pages/Account.test.tsx > Account settings > does not send a new password that fails the rules or the confirmation 837ms
+ ✓ src/auth.test.tsx > auth flow > shows who is logged in and links to account settings from the menu 234ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > shows the API error when the code is taken, keeping the form 1404ms
+ ✓ src/auth.test.tsx > registering > creates the account when the password is strong and confirmed 1067ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > edits an event without sending seats 458ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > adds seats to an event 332ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > deletes only after confirming 188ms
+ ✓ src/auth.test.tsx > registering > does not send a weak password and says what is missing 805ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > explains why an event with bookings cannot be deleted 203ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > shows the name, venue, IST date and the single ticket price, but not the internal code 258ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > calls onBook with the event when Book is pressed 69ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > flags few seats left 7ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > stamps sold-out events and disables booking 19ms
+ ✓ src/components/TicketCard.test.tsx > TicketCard > disables booking once the event has started 35ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > opens Edit under its own row and puts focus in the form 138ms
+ ✓ src/api.test.ts > api > returns parsed JSON on success 13ms
  ✓ src/api.test.ts > api > returns nothing for 204 No Content 2ms
- ✓ src/api.test.ts > api > sends the stored token as a bearer header and the body as JSON 7ms
+ ✓ src/api.test.ts > api > sends the stored token as a bearer header and the body as JSON 3ms
  ✓ src/api.test.ts > api > throws the API detail message with its status 2ms
- ✓ src/api.test.ts > api > turns a 422 validation list into one readable message 2ms
+ ✓ src/api.test.ts > api > turns a 422 validation list into one readable message 1ms
  ✓ src/api.test.ts > api > forgets the token when the API says the session is no longer valid 2ms
- ✓ src/passwordRules.test.ts > unmetPasswordRules > passes a password with 8+ characters, a letter, a number and a special character 6ms
- ✓ src/passwordRules.test.ts > unmetPasswordRules > lists every rule the password misses, in checklist order 2ms
- ✓ src/passwordRules.test.ts > unmetPasswordRules > counts a space as a special character, like the API does 1ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > puts focus in the New event form 198ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > links every form label to its field explicitly 118ms
+ ✓ src/pages/BoxOfficeAdmin.test.tsx > Box office > sends non-admins back to What’s on 30ms
  ✓ src/format.test.ts > formatRupees > drops paise when the amount is whole 4ms
- ✓ src/format.test.ts > formatRupees > groups digits the Indian way 0ms
- ✓ src/format.test.ts > formatRupees > keeps paise when there are any 0ms
+ ✓ src/format.test.ts > formatRupees > groups digits the Indian way 1ms
+ ✓ src/format.test.ts > formatRupees > keeps paise when there are any 1ms
  ✓ src/format.test.ts > totalPrice > multiplies exactly, without floating-point drift 1ms
  ✓ src/format.test.ts > formatEventDate > shows the venue time in IST, District style 1ms
  ✓ src/format.test.ts > formatEventDate > crosses midnight correctly when converting from UTC 0ms
  ✓ src/format.test.ts > IST form fields > turns a UTC time into the IST value a datetime-local input shows 1ms
  ✓ src/format.test.ts > IST form fields > reads a datetime-local value as IST 0ms
- ✓ src/filters.test.ts > eventsQuery > uses the plain upcoming list when nothing is filtered 3ms
- ✓ src/filters.test.ts > eventsQuery > searches by name and venue, trimmed 0ms
+ ✓ src/filters.test.ts > eventsQuery > uses the plain upcoming list when nothing is filtered 4ms
+ ✓ src/filters.test.ts > eventsQuery > searches by name and venue, trimmed 1ms
  ✓ src/filters.test.ts > eventsQuery > passes the category through 0ms
  ✓ src/filters.test.ts > eventsQuery > turns "this week" into a date range from now 1ms
- ✓ src/filters.test.ts > eventsQuery > turns "this month" into a 30-day range 0ms
- ✓ src/filters.test.ts > eventsQuery > maps price chips to inclusive bounds 0ms
+ ✓ src/filters.test.ts > eventsQuery > turns "this month" into a 30-day range 1ms
+ ✓ src/filters.test.ts > eventsQuery > maps price chips to inclusive bounds 1ms
  ✓ src/filters.test.ts > eventsQuery > ignores unknown or empty values instead of sending them 0ms
+ ✓ src/auth.test.tsx > registering > does not send when the two passwords differ 884ms
+ ✓ src/auth.test.tsx > registering > ticks off each rule as it is met 136ms
+ ✓ src/auth.test.tsx > registering > shows and hides the password with the eye button 146ms
+ ✓ src/passwordRules.test.ts > unmetPasswordRules > passes a password with 8+ characters, a letter, a number and a special character 3ms
+ ✓ src/passwordRules.test.ts > unmetPasswordRules > lists every rule the password misses, in checklist order 1ms
+ ✓ src/passwordRules.test.ts > unmetPasswordRules > counts a space as a special character, like the API does 0ms
  ✓ src/checkIn.test.ts > checkInUrl > points at the admin check-in page for the code 2ms
  ✓ src/checkIn.test.ts > codeFromInput > accepts a bare code, ignoring spaces around it 0ms
  ✓ src/checkIn.test.ts > codeFromInput > accepts the full link from the QR code 0ms
@@ -135,7 +135,7 @@ TOTAL                        598      5    99%
  ✓ src/checkIn.test.ts > checkInState > is valid for a confirmed ticket not yet checked in 0ms
  ✓ src/checkIn.test.ts > checkInState > is used once checked in 0ms
  ✓ src/checkIn.test.ts > checkInState > is cancelled for a cancelled booking 0ms
- ✓ src/ticketState.test.ts > ticketState > is available with plenty of seats before the show 4ms
+ ✓ src/ticketState.test.ts > ticketState > is available with plenty of seats before the show 2ms
  ✓ src/ticketState.test.ts > ticketState > is few-left at 10 seats or fewer 0ms
  ✓ src/ticketState.test.ts > ticketState > is sold-out at 0 seats 0ms
  ✓ src/ticketState.test.ts > ticketState > is started from the start time on, even if seats remain 0ms
@@ -143,10 +143,10 @@ TOTAL                        598      5    99%
 
  Test Files  14 passed (14)
       Tests  98 passed (98)
-   Start at  01:03:57
-   Duration  16.69s (environment 57%, tests 25%, setup 12%, import 5%, transform 1%)
+   Start at  05:59:01
+   Duration  11.74s (environment 54%, tests 31%, setup 10%, import 4%, transform 1%)
 
-Environment  jsdom was created 14 times · 56.47s total, 57% of tracked time
+Environment  jsdom was created 14 times · 37.60s total, 54% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
@@ -155,7 +155,7 @@ Environment  jsdom was created 14 times · 56.47s total, 57% of tracked time
 
 Running 2 tests using 1 worker
 
-  ✓  1 [chromium] › e2e\booking.e2e.ts:3:1 › a new customer registers, books a ticket and cancels it (2.4s)
-  ✓  2 [chromium] › e2e\booking.e2e.ts:26:1 › the door checks a booked ticket in once (3.7s)
+  ✓  1 [chromium] › e2e\booking.e2e.ts:3:1 › a new customer registers, books a ticket and cancels it (2.2s)
+  ✓  2 [chromium] › e2e\booking.e2e.ts:26:1 › the door checks a booked ticket in once (3.4s)
 
-  2 passed (7.2s)
+  2 passed (6.5s)

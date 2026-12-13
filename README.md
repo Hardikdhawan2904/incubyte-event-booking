@@ -82,7 +82,7 @@ npm run dev
 ## Tests
 
 ```bash
-cd backend && pytest --cov=app      # 133 tests, 99% coverage
+cd backend && pytest --cov=app      # 137 tests, 99% coverage
 cd frontend && npm test             # 98 tests
 cd frontend && npm run e2e          # Playwright: book and cancel; book and check in (needs the API running and seeded;
                                     # first time: npx playwright install chromium)
