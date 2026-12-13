@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, api, tokenStore } from './api'
+import { ApiError, api, tokenStore, wakeApi } from './api'
 
 function respond(status: number, body?: unknown) {
   return vi.fn().mockResolvedValue(
@@ -78,5 +78,23 @@ describe('api', () => {
     await api('/api/bookings/me').catch(() => {})
 
     expect(tokenStore.get()).toBeNull()
+  })
+})
+
+describe('wakeApi', () => {
+  it('pings the health check so a sleeping server starts up before the first real request', () => {
+    const fetchMock = respond(200, { status: 'ok' })
+    vi.stubGlobal('fetch', fetchMock)
+
+    wakeApi()
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/health')
+  })
+
+  it('stays quiet if the ping fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+
+    expect(() => wakeApi()).not.toThrow()
+    await new Promise((resolve) => setTimeout(resolve)) // a rejection left unhandled would fail the run
   })
 })
