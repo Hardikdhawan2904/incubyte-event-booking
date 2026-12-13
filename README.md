@@ -24,6 +24,8 @@ history shows a failing test (`(red)`) before each piece of behaviour (`(green)`
   - Each valid ticket shows a QR code and its ticket code, to show at the door.
 - **Box office (admin):** add, edit (seats excluded on purpose, see NOTES.md) and delete events, and add seats.
   - An event that people hold tickets for can't be deleted.
+  - Each event shows "N sold · M in" (tickets sold, tickets checked in), from one grouped query for the whole list.
+  - **Guests** opens the event's guest list: each confirmed booking's email, ticket count and whether it's in yet, with totals, or "No bookings yet."
 - **Check-in at the door (admin):** scanning a ticket's QR opens its check-in page, or the code can be typed into Box office.
   - The page says whether the ticket is valid, already checked in (and when), cancelled or invalid.
   - A ticket checks in exactly once: one conditional SQL update, so two scans at the same moment can't both pass.
@@ -82,8 +84,8 @@ npm run dev
 ## Tests
 
 ```bash
-cd backend && pytest --cov=app      # 137 tests, 99% coverage
-cd frontend && npm test             # 98 tests
+cd backend && pytest --cov=app      # 144 tests, 99% coverage
+cd frontend && npm test             # 105 tests
 cd frontend && npm run e2e          # Playwright: book and cancel; book and check in (needs the API running and seeded;
                                     # first time: npx playwright install chromium)
 ```
@@ -108,6 +110,8 @@ GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) ru
 | POST | `/api/bookings/{id}/cancel` | the booking's owner |
 | GET | `/api/admin/check-in/{code}` | admin |
 | POST | `/api/admin/check-in/{code}` | admin |
+| GET | `/api/admin/events/{id}/bookings` (guest list) | admin |
+| GET | `/api/admin/events/attendance` (sold / checked in per event) | admin |
 
 ## Design decisions
 
